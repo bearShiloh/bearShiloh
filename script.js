@@ -9,8 +9,9 @@ let galleryPathPoints = [];
 let listPathPoints = [];
 let galleryPathLength = 0;
 
-// ========== 图片对象 ==========
+// ========== 图片对象 & 分类索引映射 ==========
 let imageObjects = [];
+let categoryIndexMap = {}; // 存储每个分类对应的第一张图的索引
 
 // ========== 画廊视图状态 ==========
 let galleryCurrentOffset = 0;
@@ -29,32 +30,21 @@ let listSnapCompleted = false;
 let listSnapTimer = 0;
 
 // ========== 视图切换状态 ==========
-let currentView = 'gallery'; // gallery / list
+let currentView = 'gallery';
 let isViewTransitioning = false;
 let viewTransitionProgress = 0;
-let viewTransitionDirection = 'toList'; // toList / toGallery
+let viewTransitionDirection = 'toList';
 
 // ========== 入场动画状态 ==========
 let isEntering = true;
 let enterTimer = 0;
 
 // ==================== 工具函数 ====================
-function lerp(a, b, t) {
-    return a + (b - a) * t;
-}
-function clamp(v, min, max) {
-    return Math.max(min, Math.min(max, v));
-}
-function random(min, max) {
-    return Math.random() * (max - min) + min;
-}
-function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
-}
-function easeInQuad(t) {
-    return t * t;
-}
-// 掉落缓动：先快后慢，贴合自然下落感
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function random(min, max) { return Math.random() * (max - min) + min; }
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+function easeInQuad(t) { return t * t; }
 function dropEase(t) {
     if (t < 0.75) return easeInQuad(t / 0.75) * 0.92;
     return 0.92 + (1 - easeOutCubic((t - 0.75) / 0.25)) * 0.08;
@@ -120,22 +110,23 @@ function generateListPath() {
         const wRand = 1 + random(-cfg.sizeRandom, cfg.sizeRandom);
         const hRand = 1 + random(-cfg.sizeRandom, cfg.sizeRandom);
         const width = CONFIG.gallery.thumbBaseWidth * wRand;
-        const height = CONFIG.gallery.thumbHeightMin * hRand + random(0, 30);
-        // 横向错落，模拟原站斜向排列感
-        const xOffset = Math.sin(i * 0.45) * cfg.staggerX + random(-8, 8);
+        const height = CONFIG.gallery.thumbHeightMin * hRand + random(0, 25);
+        const xOffset = random(-cfg.staggerX, cfg.staggerX);
 
         listPathPoints.push({
             x: cfg.startX + xOffset,
             y: currentY,
             width, height
         });
-        currentY += height + cfg.gapY;
+        currentY += cfg.itemStep;
     }
 }
 
-// ==================== 初始化图片 ====================
+// ==================== 初始化图片 & 构建分类索引映射 ====================
 function initImages() {
     imageObjects = [];
+    categoryIndexMap = {};
+
     IMAGES.forEach((item, i) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
@@ -144,13 +135,40 @@ function initImages() {
             id: i,
             img,
             loaded: false,
+            naturalWidth: 0,
+            naturalHeight: 0,
             hasBorder: Math.random() > 0.4,
             enterOffsetX: random(-CONFIG.enterOffsetRange, CONFIG.enterOffsetRange),
             enterOffsetY: random(-CONFIG.enterOffsetRange * 0.8, CONFIG.enterOffsetRange * 0.8),
             enterDelay: random(0, CONFIG.enterMaxDelay)
         });
-        img.onload = () => { imageObjects[i].loaded = true; };
+        img.onload = () => {
+            imageObjects[i].loaded = true;
+            imageObjects[i].naturalWidth = img.naturalWidth;
+            imageObjects[i].naturalHeight = img.naturalHeight;
+        };
+
+        // 记录每个分类的第一张图索引
+        const type = item.type;
+        if (type && !categoryIndexMap[type]) {
+            categoryIndexMap[type] = i;
+        }
     });
+}
+
+// ==================== 计算Explore大图尺寸 ====================
+function getListFeaturedSize(imgItem) {
+    const cfg = CONFIG.list;
+    const featuredHeight = canvasHeight * cfg.featuredHeightRatio;
+    const naturalW = imgItem.naturalWidth || 800;
+    const naturalH = imgItem.naturalHeight || 1200;
+    const ratio = naturalW / naturalH;
+    const featuredWidth = featuredHeight * ratio;
+
+    const featuredX = canvasWidth - featuredWidth - cfg.featuredOffsetRight;
+    const featuredY = (canvasHeight - featuredHeight) / 2;
+
+    return { featuredX, featuredY, featuredWidth, featuredHeight };
 }
 
 // ==================== 画廊视图：图片状态计算 ====================
@@ -175,115 +193,137 @@ function getGalleryState(index, offset) {
     const featuredX = canvasWidth - cfg.featuredWidth - cfg.featuredOffsetRight;
     const featuredY = canvasHeight - cfg.featuredHeight - cfg.featuredOffsetBottom;
 
-    // 左上移出
     if (pos < 0) {
         const first = galleryPathPoints[0];
         const t = Math.abs(pos) / trans;
         return {
-            x: first.x,
-            y: first.y - t * 90,
+            x: first.x, y: first.y - t * 90,
             width: first.width * (1 - t * (1 - cfg.scaleOutFactor)),
             height: first.height * (1 - t * (1 - cfg.scaleOutFactor)),
             opacity: clamp(1 - t, 0, 1) * leftHide,
-            isFeatured: false,
-            shadowBlur: 0
+            isFeatured: false, shadowBlur: 0
         };
     }
-    // 轨道内
     if (pos >= 0 && pos <= galleryPathLength - 1) {
         const idx = Math.floor(pos);
         const frac = pos - idx;
         const p1 = galleryPathPoints[idx];
         const p2 = galleryPathPoints[Math.min(idx + 1, galleryPathLength - 1)];
         return {
-            x: lerp(p1.x, p2.x, frac),
-            y: lerp(p1.y, p2.y, frac),
-            width: lerp(p1.width, p2.width, frac),
-            height: lerp(p1.height, p2.height, frac),
-            opacity: 1,
-            isFeatured: false,
-            shadowBlur: 0
+            x: lerp(p1.x, p2.x, frac), y: lerp(p1.y, p2.y, frac),
+            width: lerp(p1.width, p2.width, frac), height: lerp(p1.height, p2.height, frac),
+            opacity: 1, isFeatured: false, shadowBlur: 0
         };
     }
-    // 轨道末端→右下角大图
     if (pos > galleryPathLength - 1 && pos <= galleryPathLength) {
         const last = galleryPathPoints[galleryPathLength - 1];
         const t = (pos - (galleryPathLength - 1)) / 1;
         return {
-            x: lerp(last.x, featuredX, t),
-            y: lerp(last.y, featuredY, t),
-            width: lerp(last.width, cfg.featuredWidth, t),
-            height: lerp(last.height, cfg.featuredHeight, t),
-            opacity: 1,
-            isFeatured: t > 0.3,
-            shadowBlur: 42 * t
+            x: lerp(last.x, featuredX, t), y: lerp(last.y, featuredY, t),
+            width: lerp(last.width, cfg.featuredWidth, t), height: lerp(last.height, cfg.featuredHeight, t),
+            opacity: 1, isFeatured: t > 0.3, shadowBlur: 42 * t
         };
     }
-    // 右侧移出
     if (pos > galleryPathLength) {
         const t = (pos - galleryPathLength) / trans;
         const opacity = clamp(1 - t, 0, 1) * rightHide;
         return {
-            x: featuredX + t * 180,
-            y: featuredY + t * 60,
+            x: featuredX + t * 180, y: featuredY + t * 60,
             width: cfg.featuredWidth * (1 - t * (1 - cfg.scaleOutFactor)),
             height: cfg.featuredHeight * (1 - t * (1 - cfg.scaleOutFactor)),
-            opacity,
-            isFeatured: true,
-            shadowBlur: 42 * (1 - t) * rightHide
+            opacity, isFeatured: true, shadowBlur: 42 * (1 - t) * rightHide
         };
     }
     return { x: 0, y: 0, width: 0, height: 0, opacity: 0, isFeatured: false, shadowBlur: 0 };
 }
 
-// ==================== 列表视图：图片状态计算（环形循环） ====================
-function getListState(index, offset) {
+// ==================== 列表视图：图片状态计算 ====================
+function getListState(index, offset, imgItem) {
     const cfg = CONFIG.list;
-    const pos = index - offset;
-    const loopPos = ((pos % totalImages) + totalImages) % totalImages;
-    // 计算垂直偏移，实现循环滚动
-    const yOffset = (pos - loopPos) * (listPathPoints[0].height + cfg.gapY);
+    let pos = index - offset;
+    pos = ((pos % totalImages) + totalImages) % totalImages;
+    if (pos > totalImages / 2) pos -= totalImages;
 
-    const point = listPathPoints[loopPos];
-    const trans = cfg.transitionLength;
+    const loopIdx = getLoopIndex(index);
+    const point = listPathPoints[loopIdx];
 
-    // 顶部移出淡出
-    if (pos < -0.5) {
-        const t = Math.abs(pos + 0.5) / trans;
-        return {
-            x: point.x,
-            y: point.y + yOffset - t * 60,
-            width: point.width * (1 - t * 0.3),
-            height: point.height * (1 - t * 0.3),
-            opacity: clamp(1 - t, 0, 1),
-            isFeatured: false,
-            shadowBlur: 0
-        };
+    const baseY = point.y;
+    const scrollY = baseY - offset * cfg.itemStep;
+    const totalHeight = totalImages * cfg.itemStep;
+    let finalY = scrollY;
+    while (finalY < -cfg.itemStep) finalY += totalHeight;
+    while (finalY > canvasHeight + cfg.itemStep) finalY -= totalHeight;
+
+    const { featuredX, featuredY, featuredWidth, featuredHeight } = getListFeaturedSize(imgItem);
+
+    const distance = Math.abs(pos);
+    const featuredProgress = clamp(1 - distance, 0, 1);
+
+    let thumbOpacity = 1;
+    if (finalY < cfg.startY) {
+        const t = (cfg.startY - finalY) / (cfg.itemStep * 0.8);
+        thumbOpacity = clamp(1 - t, 0, 1);
     }
-    // 底部移出淡出
-    if (pos > totalImages - 0.5) {
-        const t = (pos - (totalImages - 0.5)) / trans;
-        return {
-            x: point.x,
-            y: point.y + yOffset + t * 60,
-            width: point.width * (1 - t * 0.3),
-            height: point.height * (1 - t * 0.3),
-            opacity: clamp(1 - t, 0, 1),
-            isFeatured: false,
-            shadowBlur: 0
-        };
+    if (finalY > canvasHeight - cfg.itemStep * 0.5) {
+        const t = (finalY - (canvasHeight - cfg.itemStep * 0.5)) / (cfg.itemStep * 0.8);
+        thumbOpacity = clamp(1 - t, 0, 1);
     }
 
-    // 正常缩略图
-    return {
+    const thumbState = {
         x: point.x,
-        y: point.y + yOffset,
+        y: finalY,
         width: point.width,
         height: point.height,
-        opacity: 1,
+        opacity: thumbOpacity,
         isFeatured: false,
         shadowBlur: 0
     };
+
+    if (featuredProgress > 0) {
+        const t = featuredProgress;
+        return {
+            x: lerp(thumbState.x, featuredX, t),
+            y: lerp(thumbState.y, featuredY, t),
+            width: lerp(thumbState.width, featuredWidth, t),
+            height: lerp(thumbState.height, featuredHeight, t),
+            opacity: lerp(thumbOpacity, 1, t),
+            isFeatured: t > 0.2,
+            shadowBlur: 35 * t
+        };
+    }
+
+    return thumbState;
+}
+
+// ==================== 绘制列表视图标题 ====================
+function drawListTitle(offset) {
+    const cfg = CONFIG.list;
+    const currentIdx = getLoopIndex(Math.round(offset));
+    const nextIdx = getLoopIndex(Math.round(offset) + 1);
+    const progress = offset - Math.floor(offset);
+
+    const currentData = IMAGES[currentIdx];
+    const nextData = IMAGES[nextIdx];
+
+    const titleY = canvasHeight / 2 + cfg.titleOffsetY;
+    ctx.save();
+    ctx.font = `${cfg.titleFontSize}px Inter, sans-serif`;
+    ctx.fillStyle = "#1a1a1a";
+    ctx.textAlign = "left";
+
+    ctx.globalAlpha = 1 - progress;
+    ctx.fillText(currentData.title, cfg.titleOffsetX, titleY);
+    if (currentData.subtitle) {
+        ctx.fillText(currentData.subtitle, cfg.titleOffsetX, titleY + cfg.titleLineHeight);
+    }
+
+    ctx.globalAlpha = progress;
+    ctx.fillText(nextData.title, cfg.titleOffsetX, titleY);
+    if (nextData.subtitle) {
+        ctx.fillText(nextData.subtitle, cfg.titleOffsetX, titleY + cfg.titleLineHeight);
+    }
+
+    ctx.restore();
 }
 
 // ==================== 滚轮事件 ====================
@@ -309,11 +349,16 @@ window.addEventListener("wheel", (e) => {
 // ==================== Tab切换事件 ====================
 document.getElementById('exploreBtn').addEventListener('click', () => {
     if (currentView === 'list' || isViewTransitioning) return;
+
+    galleryIsSnapping = false;
+    gallerySnapCompleted = false;
+    gallerySnapTimer = 0;
+
     currentView = 'list';
     isViewTransitioning = true;
     viewTransitionProgress = 0;
     viewTransitionDirection = 'toList';
-    // 切换时同步当前索引，保持视觉连贯
+
     const currentIndex = Math.round(galleryCurrentOffset);
     listTargetOffset = currentIndex;
     listCurrentOffset = currentIndex;
@@ -321,14 +366,65 @@ document.getElementById('exploreBtn').addEventListener('click', () => {
 
 document.getElementById('projectsBtn').addEventListener('click', () => {
     if (currentView === 'gallery' || isViewTransitioning) return;
+
+    listIsSnapping = false;
+    listSnapCompleted = false;
+    listSnapTimer = 0;
+
     currentView = 'gallery';
     isViewTransitioning = true;
     viewTransitionProgress = 0;
     viewTransitionDirection = 'toGallery';
-    // 切换时同步索引，限制在画廊路径长度内
+
     const currentIndex = Math.round(listCurrentOffset) % galleryPathLength;
     galleryTargetOffset = currentIndex;
     galleryCurrentOffset = currentIndex;
+});
+
+// ==================== 【新增】分类下拉点击跳转 ====================
+document.querySelectorAll('.dropdown span').forEach(item => {
+    item.addEventListener('click', () => {
+        const type = item.dataset.type;
+        const targetIndex = categoryIndexMap[type];
+        if (targetIndex === undefined) return;
+
+        // 不在列表视图时，先切换再滚动
+        if (currentView !== 'list') {
+            document.getElementById('exploreBtn').click();
+            // 切换动画启动后设置目标偏移，平滑过渡
+            setTimeout(() => {
+                listTargetOffset = targetIndex;
+                listLastWheelTime = performance.now();
+                listIsSnapping = false;
+                listSnapCompleted = false;
+                listSnapTimer = 0;
+            }, 80);
+        } else {
+            // 直接平滑滚动到对应分类第一张图
+            listTargetOffset = targetIndex;
+            listLastWheelTime = performance.now();
+            listIsSnapping = false;
+            listSnapCompleted = false;
+            listSnapTimer = 0;
+        }
+    });
+});
+
+// ==================== Logo点击：重新入场 ====================
+document.getElementById('logoBtn').addEventListener('click', () => {
+    if (isViewTransitioning) return;
+
+    currentView = 'gallery';
+    listIsSnapping = false;
+    listSnapCompleted = false;
+
+    isEntering = true;
+    enterTimer = 0;
+
+    galleryTargetOffset = 0;
+    galleryCurrentOffset = 0;
+    galleryIsSnapping = false;
+    gallerySnapCompleted = false;
 });
 
 // ==================== 主渲染循环 ====================
@@ -342,7 +438,6 @@ function render() {
         if (enterTimer >= CONFIG.enterDuration + CONFIG.enterMaxDelay) {
             isEntering = false;
             galleryLastWheelTime = 0;
-            listLastWheelTime = 0;
         }
     }
 
@@ -355,7 +450,7 @@ function render() {
         }
     }
 
-    // 3. 画廊吸附逻辑
+    // 3. 仅当前视图运行吸附逻辑
     if (currentView === 'gallery' && !isEntering && !isViewTransitioning
         && now - galleryLastWheelTime > 120 && !gallerySnapCompleted) {
         const nearest = Math.round(galleryTargetOffset);
@@ -372,7 +467,7 @@ function render() {
             }
         }
     }
-    if (galleryIsSnapping) {
+    if (galleryIsSnapping && currentView === 'gallery') {
         gallerySnapTimer += deltaTime;
         if (gallerySnapTimer >= Math.max(CONFIG.gallery.snapHideDuration, CONFIG.gallery.leftSnapHideDuration)) {
             galleryIsSnapping = false;
@@ -380,7 +475,6 @@ function render() {
         }
     }
 
-    // 4. 列表吸附逻辑
     if (currentView === 'list' && !isEntering && !isViewTransitioning
         && now - listLastWheelTime > 120 && !listSnapCompleted) {
         const nearest = Math.round(listTargetOffset);
@@ -397,7 +491,7 @@ function render() {
             }
         }
     }
-    if (listIsSnapping) {
+    if (listIsSnapping && currentView === 'list') {
         listSnapTimer += deltaTime;
         if (listSnapTimer >= 0.3) {
             listIsSnapping = false;
@@ -405,14 +499,29 @@ function render() {
         }
     }
 
-    // 5. 平滑插值
-    galleryCurrentOffset = lerp(galleryCurrentOffset, galleryTargetOffset, CONFIG.gallery.smoothFactor);
-    listCurrentOffset = lerp(listCurrentOffset, listTargetOffset, CONFIG.gallery.smoothFactor);
+    // 4. 平滑插值 + 列表偏移归一化
+    if (currentView === 'gallery' || isViewTransitioning) {
+        galleryCurrentOffset = lerp(galleryCurrentOffset, galleryTargetOffset, CONFIG.gallery.smoothFactor);
+    }
+    if (currentView === 'list' || isViewTransitioning) {
+        listCurrentOffset = lerp(listCurrentOffset, listTargetOffset, CONFIG.gallery.smoothFactor);
+
+        if (listCurrentOffset >= totalImages) {
+            listCurrentOffset -= totalImages;
+            listTargetOffset -= totalImages;
+        }
+        if (listCurrentOffset < 0) {
+            listCurrentOffset += totalImages;
+            listTargetOffset += totalImages;
+        }
+    }
 
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-    // 6. 渲染所有图片
-    const renderCount = currentView === 'gallery' ? galleryPathLength + 3 : totalImages + 2;
+    // 5. 渲染所有图片
+    const renderCount = currentView === 'gallery'
+        ? galleryPathLength + 3
+        : Math.ceil(canvasHeight / CONFIG.list.itemStep) + 4;
     const startIdx = currentView === 'gallery'
         ? Math.floor(galleryCurrentOffset) - 2
         : Math.floor(listCurrentOffset) - 2;
@@ -422,21 +531,18 @@ function render() {
         const item = imageObjects[imgIdx];
         if (!item.loaded) continue;
 
-        // 两个视图的基础状态
         const galleryState = getGalleryState(i, galleryCurrentOffset);
-        const listState = getListState(i, listCurrentOffset);
+        const listState = getListState(i, listCurrentOffset, item);
 
         // 视图切换插值
         let finalState = galleryState;
         if (isViewTransitioning || currentView === 'list') {
-            // 每张图递进延迟，形成依次移动的效果
             const delay = imgIdx * CONFIG.viewTransitionDelay;
             let itemProgress = 0;
 
             if (viewTransitionDirection === 'toList') {
                 itemProgress = clamp((viewTransitionProgress - delay) / (1 - delay), 0, 1);
             } else {
-                // 切回画廊：反向延迟，从下往上归位
                 const reverseDelay = (totalImages - imgIdx) * CONFIG.viewTransitionDelay;
                 itemProgress = clamp((viewTransitionProgress - reverseDelay) / (1 - reverseDelay), 0, 1);
             }
@@ -450,13 +556,13 @@ function render() {
                 width: lerp(galleryState.width, listState.width, progress),
                 height: lerp(galleryState.height, listState.height, progress),
                 opacity: lerp(galleryState.opacity, listState.opacity, progress),
-                isFeatured: galleryState.isFeatured && progress < 0.5,
-                shadowBlur: galleryState.shadowBlur * (1 - progress)
+                isFeatured: (galleryState.isFeatured && progress < 0.5) || (listState.isFeatured && progress >= 0.5),
+                shadowBlur: lerp(galleryState.shadowBlur, listState.shadowBlur, progress)
             };
         }
 
         // 入场动画叠加
-        if (isEntering && !isViewTransitioning) {
+        if (isEntering && currentView === 'gallery' && !isViewTransitioning) {
             const itemTime = Math.max(0, enterTimer - item.enterDelay);
             const itemProgress = clamp(itemTime / CONFIG.enterDuration, 0, 1);
             const eased = easeOutCubic(itemProgress);
@@ -477,7 +583,7 @@ function render() {
 
         if (item.hasBorder) {
             ctx.fillStyle = "#ffffff";
-            const border = finalState.isFeatured ? 8 : 4;
+            const border = finalState.isFeatured ? 10 : 4;
             ctx.fillRect(
                 finalState.x - border,
                 finalState.y - border,
@@ -487,12 +593,21 @@ function render() {
         }
 
         if (finalState.isFeatured && finalState.shadowBlur > 0) {
-            ctx.shadowColor = "rgba(0, 0, 0, 0.12)";
+            ctx.shadowColor = "rgba(0, 0, 0, 0.1)";
             ctx.shadowBlur = finalState.shadowBlur;
-            ctx.shadowOffsetY = 18 * (finalState.shadowBlur / 42);
+            ctx.shadowOffsetY = 15 * (finalState.shadowBlur / 42);
         }
 
         ctx.drawImage(item.img, finalState.x, finalState.y, finalState.width, finalState.height);
+        ctx.restore();
+    }
+
+    // 6. 列表标题
+    if ((currentView === 'list' || isViewTransitioning) && !isEntering) {
+        const titleOpacity = currentView === 'list' ? 1 : viewTransitionProgress;
+        ctx.save();
+        ctx.globalAlpha = titleOpacity;
+        drawListTitle(listCurrentOffset);
         ctx.restore();
     }
 
@@ -511,4 +626,4 @@ function init() {
 }
 
 window.addEventListener("resize", resizeCanvas);
-window.addEventListener("load", init);
+window.addEventListener("load", init);  

@@ -32,21 +32,31 @@ const CONFIG = {
 
     // ========== Explore 左侧列表配置 ==========
     list: {
-        startX: 25,       // 列表左侧边距
-        startY: 80,       // 列表顶部边距
-        gapY: 62,         // 图片垂直间距
-        staggerX: 35,     // 横向错落幅度
-        sizeRandom: 0.12,
+        startX: 22,
+        startY: 80,
+        gapY: 58,
+        staggerX: 18,
+        sizeRandom: 0.1,
+        itemStep: 148,
 
-        scrollSensitivity: 0.02, // 列表滚动灵敏度
+        featuredHeightRatio: 0.88,
+        featuredOffsetRight: 50,
+        featuredAlign: 'right',
+
+        titleOffsetX: 260,
+        titleOffsetY: 0,
+        titleFontSize: 13,
+        titleLineHeight: 18,
+
+        scrollSensitivity: 0.02,
         snapFactor: 0.08,
         snapThreshold: 0.01,
-        transitionLength: 1.0
+        transitionLength: 0.8
     },
 
     // ========== 视图切换动画配置 ==========
-    viewTransitionDuration: 0.8,  // 切换总时长
-    viewTransitionDelay: 0.012,   // 每张图的递进延迟
+    viewTransitionDuration: 0.7,
+    viewTransitionDelay: 0.012,
 
     // ========== 入场动画配置 ==========
     enterDuration: 1.2,
@@ -54,9 +64,14 @@ const CONFIG = {
     enterOffsetRange: 900
 };
 
-// ==================== 图片数据配置 ====================
+// ==================== 分类配置（和下拉菜单一一对应） ====================
+const CATEGORIES = ['People', 'Portraits', 'Nature', 'B&W', 'Still life', 'Commercial'];
+
+// ==================== 图片数据配置（type字段对应分类名） ====================
 const IMAGES = Array.from({ length: 38 }, (_, i) => ({
-    src: `https://picsum.photos/seed/snake-${i}/450/550`,
-    title: `作品 ${i + 1}`,
-    subtitle: ''
+    src: `https://picsum.photos/seed/snake-${i}/800/1200`,
+    title: `Project ${i + 1}`,
+    subtitle: i % 3 === 0 ? '' : `Series ${i + 1}`,
+    // 平均分配到6个分类，你可以手动修改每张图的type自定义分类归属
+    type: CATEGORIES[Math.floor(i / (38 / CATEGORIES.length))]
 }));
