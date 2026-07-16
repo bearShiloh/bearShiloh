@@ -1,6 +1,6 @@
-// ==================== 全局配置参数 ====================
+// ==================== 原有全局配置（完全保留不动） ====================
 const CONFIG = {
-    // ========== Projects 蛇形画廊配置 ==========
+    // ========== 蛇形画廊配置（Logo触发） ==========
     gallery: {
         rows: 3,
         colsPerRow: 13,
@@ -48,7 +48,7 @@ const CONFIG = {
         titleFontSize: 13,
         titleLineHeight: 18,
 
-        scrollSensitivity: 0.02,
+        scrollSensitivity: 0.008,
         snapFactor: 0.08,
         snapThreshold: 0.01,
         transitionLength: 0.8
@@ -64,14 +64,138 @@ const CONFIG = {
     enterOffsetRange: 900
 };
 
-// ==================== 分类配置（和下拉菜单一一对应） ====================
+// ==================== Explore专用分类配置（完全和Projects分离） ====================
 const CATEGORIES = ['People', 'Portraits', 'Nature', 'B&W', 'Still life', 'Commercial'];
 
-// ==================== 图片数据配置（type字段对应分类名） ====================
+// ==================== Explore专用图片数据（完全和Projects分离） ====================
 const IMAGES = Array.from({ length: 38 }, (_, i) => ({
     src: `https://picsum.photos/seed/snake-${i}/800/1200`,
     title: `Project ${i + 1}`,
     subtitle: i % 3 === 0 ? '' : `Series ${i + 1}`,
-    // 平均分配到6个分类，你可以手动修改每张图的type自定义分类归属
     type: CATEGORIES[Math.floor(i / (38 / CATEGORIES.length))]
 }));
+
+// ==================== 【完全独立】Projects分类视图专属配置 ====================
+const PROJECTS_CONFIG = {
+    // 左侧分类文字配置
+    categoryStartX: 0,
+    categoryStartY: 40,
+    categoryGapY: 22,
+    categoryFontSize: 12,
+    categoryColor: '#1a1a1a',
+    categoryMutedColor: '#888',
+    navHeight: 16,    // 顶部导航栏高度，避免内容被 tab 盖住
+    topPadding: 0,   // 导航栏下方的留白间距
+    // 横向高亮条配置
+    lineHeight: 18,
+    lineBgColor: '#f5ede2',
+    lineTextOffsetX: 260,
+
+    // hover缩略图网格配置
+    thumbGridStartX: 260,
+    thumbGridStartY: 60,
+    thumbGapX: 120,
+    thumbGapY: 140,
+    thumbBaseWidth: 70,
+    thumbBaseHeight: 90,
+    thumbSizeRandom: 0.15,
+    thumbStagger: 18,
+    thumbFadeDuration: 0.3,
+
+    // 右侧大图轮播配置
+    featuredHeightRatio: 0.92,
+    featuredOffsetRight: 40,
+    carouselInterval: 3500,
+    carouselFadeDuration: 0.8,
+
+    // 入场动画配置
+    enterOffsetY: 25,
+    enterDuration: 0.7
+};
+
+// ==================== 【完全独立】Projects专属数据源（和Explore完全不共用） ====================
+const PROJECTS_DATA = [
+    { name: 'Airbnb', year: 'cadaques. 2020.', images: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/seed/airbnb-${i}/800/1200`) },
+    { name: 'Beneath the waters', year: '2021.', images: Array.from({ length: 6 }, (_, i) => `https://picsum.photos/seed/water-${i}/800/1200`) },
+    { name: 'Cara magazine', year: 'issue 12.', images: Array.from({ length: 7 }, (_, i) => `https://picsum.photos/seed/cara-${i}/800/1200`) },
+    { name: 'Carhartt SS23', year: '2023.', images: Array.from({ length: 9 }, (_, i) => `https://picsum.photos/seed/carhartt-${i}/800/1200`) },
+    { name: 'Egon Lab x BTB', year: '2022.', images: Array.from({ length: 5 }, (_, i) => `https://picsum.photos/seed/egon-${i}/800/1200`) },
+    { name: 'Esplús', year: '2019.', images: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/seed/esplus-${i}/800/1200`) },
+    { name: 'Flesh and bone', year: '2020.', images: Array.from({ length: 6 }, (_, i) => `https://picsum.photos/seed/flesh-${i}/800/1200`) },
+    { name: 'Goat', year: '2022.', images: Array.from({ length: 7 }, (_, i) => `https://picsum.photos/seed/goat-${i}/800/1200`) },
+    { name: 'Greece', year: '2021.', images: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/seed/greece-${i}/800/1200`) },
+    { name: 'Hawaii', year: '2020.', images: Array.from({ length: 6 }, (_, i) => `https://picsum.photos/seed/hawaii-${i}/800/1200`) },
+    { name: 'Highsnobiety', year: '2023.', images: Array.from({ length: 7 }, (_, i) => `https://picsum.photos/seed/high-${i}/800/1200`) },
+    { name: 'i-D magazine', year: 'issue 365.', images: Array.from({ length: 9 }, (_, i) => `https://picsum.photos/seed/idmag-${i}/800/1200`) },
+    { name: 'Ida sply', year: '2022.', images: Array.from({ length: 5 }, (_, i) => `https://picsum.photos/seed/ida-${i}/800/1200`) },
+    { name: 'India', year: '2019.', images: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/seed/india-${i}/800/1200`) },
+    { name: 'London', year: '2021.', images: Array.from({ length: 6 }, (_, i) => `https://picsum.photos/seed/london-${i}/800/1200`) },
+    { name: 'Los chavales', year: '2020.', images: Array.from({ length: 7 }, (_, i) => `https://picsum.photos/seed/chavales-${i}/800/1200`) },
+    { name: 'María', year: '2022.', images: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/seed/maria-${i}/800/1200`) },
+    { name: 'Mango home', year: '2023.', images: Array.from({ length: 6 }, (_, i) => `https://picsum.photos/seed/mango-${i}/800/1200`) },
+    { name: 'Mango man', year: '2023.', images: Array.from({ length: 7 }, (_, i) => `https://picsum.photos/seed/mangoman-${i}/800/1200`) },
+    { name: 'Mexico', year: '2021.', images: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/seed/mexico-${i}/800/1200`) },
+    { name: 'New woman generation', year: '2022.', images: Array.from({ length: 6 }, (_, i) => `https://picsum.photos/seed/newwoman-${i}/800/1200`) },
+    { name: 'Parkour diaries', year: '2020.', images: Array.from({ length: 7 }, (_, i) => `https://picsum.photos/seed/parkour-${i}/800/1200`) },
+    { name: 'Portraits', year: '2019.', images: Array.from({ length: 9 }, (_, i) => `https://picsum.photos/seed/portrait-${i}/800/1200`) },
+    { name: 'Pull and bear', year: '2021.', images: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/seed/pullbear-${i}/800/1200`) },
+    { name: 'Provenza', year: '2022.', images: Array.from({ length: 6 }, (_, i) => `https://picsum.photos/seed/provenza-${i}/800/1200`) },
+    { name: 'Simuero', year: '2023.', images: Array.from({ length: 7 }, (_, i) => `https://picsum.photos/seed/simuero-${i}/800/1200`) },
+    { name: 'The essentials', year: '2022.', images: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/seed/essentials-${i}/800/1200`) },
+    { name: 'The manual review', year: 'issue 08.', images: Array.from({ length: 6 }, (_, i) => `https://picsum.photos/seed/manual-${i}/800/1200`) },
+    { name: 'Vidalita del mar', year: '2021.', images: Array.from({ length: 7 }, (_, i) => `https://picsum.photos/seed/vidalita-${i}/800/1200`) },
+    { name: 'Vietnam', year: '2019.', images: Array.from({ length: 8 }, (_, i) => `https://picsum.photos/seed/vietnam-${i}/800/1200`) },
+    { name: 'Wales Bonner', year: '2023.', images: Array.from({ length: 6 }, (_, i) => `https://picsum.photos/seed/wales-${i}/800/1200`) }
+];
+
+const CONTACT_CONFIG = {
+    // 可自定义的文本内容
+    title: 'SHILOH',
+    phone: '15014393052',
+    email: 'SHILOH@email.com',
+
+    // 样式配置
+    titleFontSize: 72,
+    textFontSize: 14,
+    titleColor: '#1a1a1a',
+    textColor: '#666666',
+    lineColor: '#1a1a1a',
+    lineWidth: 40, // 分隔小横线宽度
+
+    // 布局位置
+    contentLeftRatio: 0.1, // 内容左边距占屏幕宽度的比例（左对齐更有设计感）
+    contentCenterOffset: 0, // 整体垂直居中偏移量，正数向下，负数向上
+
+    // 间距配置
+    titleBottomGap: 60, // 标题和分隔线的间距
+    textGap: 18, // 电话和邮箱的行间距
+
+    // 动画配置
+    transitionDuration: 0.8, // 整体切换过渡时长
+    enterOffsetY: 40, // 文字入场时从上方偏移的距离
+    contentFadeDelay: 0.25 // 文字延迟淡入时间（等原有内容先淡出一部分）
+};
+
+// ==================== 移动端专属配置 ====================
+const MOBILE_CONFIG = {
+    breakpoint: 768, // 移动端断点，宽度小于此值自动切换移动端视图
+    featuredTopOffset: 60, // 顶部大图距离导航栏的间距
+    featuredWidthRatio: 0.85, // 大图宽度占屏幕比例
+    featuredHeightRatio: 0.55, // 大图高度占屏幕比例
+
+    titleOffsetX: 24, // 标题左边距
+    titleOffsetY: 20, // 标题距离大图底部的间距
+    titleFontSize: 20,
+    subtitleFontSize: 14,
+
+    thumbAreaHeight: 100, // 底部缩略图区域高度
+    thumbWidth: 60,
+    thumbHeight: 80,
+    thumbGap: 16,
+    thumbStartX: 24,
+    thumbBottomOffset: 30,
+
+    scrollSensitivity: 0.008, // 滑动灵敏度
+    smoothFactor: 0.1, // 切换平滑度
+    transitionScale: 0.9 // 切换时非当前图片的缩放比例
+};

@@ -15,6 +15,14 @@ body {
     letter-spacing: 0.3px;
 }
 
+#exploreBtn {
+    cursor: pointer;
+}
+
+.topTab {
+    cursor: pointer;
+}
+
 .nav {
     position: fixed;
     top: 0;
