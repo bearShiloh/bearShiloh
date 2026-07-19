@@ -2,6 +2,15 @@
 const CONFIG = {
     // ========== 蛇形画廊配置（Logo触发） ==========
     gallery: {
+        arcHeight: 80,        // 弧度高度，值越大弯曲越明显，30-60效果最佳
+        textEnabled: true,    // 缩略图文字开关
+        textFontSize: 12,     // 文字基础字号
+        textColor: '#E5E7EB', // 文字颜色
+        textOffsetY: 6,       // 文字距离图片底部的间距
+        perspectiveEnabled: true,    // 球面透视总开关
+        sphereRadius: 1400,          // 球面半径，值越大弧度越平缓、越接近平面；越小弯曲越夸张
+        perspectiveStrength: 1.3,    // 透视强度，值越大近大远小的对比越强烈
+        depthFade: 0.25,             // 边缘透明度衰减，0为完全不衰减，越大边缘越透明
         rows: 3,
         colsPerRow: 13,
         thumbBaseWidth: 82,
@@ -61,7 +70,28 @@ const CONFIG = {
     // ========== 入场动画配置 ==========
     enterDuration: 1.2,
     enterMaxDelay: 0.4,
-    enterOffsetRange: 900
+    enterOffsetRange: 900,
+    flow: {
+        visibleCount: 25,        // 一屏同时显示的元素数量
+        baseWidth: 120,         // 图片基础宽度
+        baseHeight: 160,        // 图片基础高度
+        minScale: 0.35,         // 上下两端最小缩放
+        maxScale: 1.35,         // 中间最大缩放
+        arcWidth: 420,          // S型左右摆动幅度
+        diagonalOffset: 80,     // 整体斜向偏移量，越大蛇形带越斜
+        speed: 1.65,            // 自动流动速度，越大越快
+        hasBorder: true,        // 图片白边开关
+        titleFontSize: 13,      // 标题基础字号
+        subtitleFontSize: 11,   // 副标题基础字号
+        titleColor: '#E5E7EB',  // 标题颜色
+        subtitleColor: '#94A3B8',   // 副标题颜色
+        // 新增：交互控制
+        scrollSensitivity: 1.08, // 滚轮灵敏度，值越大滚动越快
+        smoothFactor: 0.1,       // 滚动平滑度，越小越丝滑
+
+        // 新增：文字位置控制（负数往左，正数往右，单位px）
+        textOffsetX: -304,        // 文字水平偏移，默认在图片左侧24px处
+    }
 };
 
 // ==================== Explore专用分类配置（完全和Projects分离） ====================
@@ -199,3 +229,13 @@ const MOBILE_CONFIG = {
     smoothFactor: 0.1, // 切换平滑度
     transitionScale: 0.9 // 切换时非当前图片的缩放比例
 };
+
+// 工作经历S型流动页专属数据
+const FLOW_DATA = [
+    { src: "https://picsum.photos/seed/snake-1/800/1200", title: "XX公司 / 视觉设计师", subtitle: "2024.01 - 至今" },
+    { src: "https://picsum.photos/seed/snake-1/800/1200", title: "XX工作室 / 摄影企划", subtitle: "2022.06 - 2023.12" },
+    { src: "https://picsum.photos/seed/snake-1/800/1200", title: "XX品牌 / 插画合作", subtitle: "2022.01 - 2022.05" },
+    { src: "https://picsum.photos/seed/snake-1/800/1200", title: "自由职业 / 商业拍摄", subtitle: "2021.03 - 2021.12" },
+    { src: "https://picsum.photos/seed/snake-1/800/1200", title: "XX传媒 / 美术指导", subtitle: "2019.07 - 2021.02" },
+    { src: "https://picsum.photos/seed/snake-1/800/1200", title: "XX设计公司 / 实习生", subtitle: "2018.09 - 2019.06" }
+];

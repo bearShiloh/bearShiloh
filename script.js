@@ -9,11 +9,11 @@ let canvasWidth, canvasHeight;
 let galleryPathPoints = [];
 let listPathPoints = [];
 let galleryPathLength = 0;
-let projectsThumbCache = {}; // Projects独立缩略图缓存
+let projectsThumbCache = {};
 
 // ========== 图片对象 & 分类索引映射 ==========
 let imageObjects = [];
-let categoryIndexMap = {}; // 存储每个分类对应的第一张图的索引
+let categoryIndexMap = {};
 
 // ========== 画廊视图状态 ==========
 let galleryCurrentOffset = 0;
@@ -51,13 +51,16 @@ let contactTransitionProgress = 0;
 let contactFromView = '';
 let contactEnterProgress = 0;
 
+// ========== 【新增】工作经历S型流动页状态 ==========
+let flowOffset = 0;
+let flowImageObjects = [];
+
 // ========== 移动端视图状态 ==========
 let isMobile = false;
 let mobileCurrentIndex = 0;
 let mobileTargetIndex = 0;
 let mobileTouchStartY = 0;
 let mobileTouchDelta = 0;
-let mobileThumbOffset = 0;
 
 // ========== 视图切换状态 ==========
 let currentView = 'gallery';
@@ -104,7 +107,7 @@ function resizeCanvas() {
     preloadProjectsThumbs();
 }
 
-// ==================== 生成蛇形画廊路径 ====================
+// ==================== 生成蛇形画廊路径（新增弧度效果） ====================
 function generateGalleryPath() {
     const cfg = CONFIG.gallery;
     galleryPathPoints = [];
@@ -121,9 +124,15 @@ function generateGalleryPath() {
             const width = cfg.thumbBaseWidth * wRand;
             const height = cfg.thumbHeightMin * hRand + random(0, cfg.thumbHeightMax - cfg.thumbHeightMin);
 
+            // 新增：正弦曲线计算弧度偏移，每行中间高、两边低，形成自然弧形
+            const arcRatio = col / (cfg.colsPerRow - 1); // 0~1 比例
+            const arcOffsetY = Math.sin(arcRatio * Math.PI) * cfg.arcHeight;
+            // 奇数行反向弧度，形成波浪形蛇形路径（不需要可注释掉，统一用正弧度）
+            const rowArcY = isEvenRow ? arcOffsetY : -arcOffsetY;
+
             rowPoints.push({
                 x: currentX + random(-cfg.staggerX, cfg.staggerX),
-                y: currentY + random(-cfg.staggerY, cfg.staggerY),
+                y: currentY + rowArcY + random(-cfg.staggerY, cfg.staggerY),
                 width, height, row, col
             });
             currentX += cfg.gapX;
@@ -192,6 +201,28 @@ function preloadProjectsThumbs() {
     });
 }
 
+// ==================== 【新增】初始化流动页图片 ====================
+function initFlowImages() {
+    flowImageObjects = [];
+    if (typeof FLOW_DATA === 'undefined') return;
+    FLOW_DATA.forEach((item, i) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.src = item.src;
+        flowImageObjects.push({
+            id: i,
+            img,
+            loaded: false,
+            title: item.title,
+            subtitle: item.subtitle,
+            randomOffsetX: random(-30, 30),
+            randomScale: random(0.9, 1.1),
+            randomDelay: random(0, 0.15)
+        });
+        img.onload = () => { flowImageObjects[i].loaded = true; };
+    });
+}
+
 // ==================== 初始化图片 & 构建分类索引映射 ====================
 function initImages() {
     imageObjects = [];
@@ -224,6 +255,7 @@ function initImages() {
         }
     });
     preloadProjectsThumbs();
+    initFlowImages(); // 新增：初始化流动页图片
 }
 
 // ==================== 计算Explore大图尺寸 ====================
@@ -509,8 +541,9 @@ function drawListTitle(offset) {
     ctx.restore();
 }
 
-// ==================== 原有画廊+列表视图渲染 ====================
+// ==================== 原有画廊+列表视图渲染（新增缩略图文字描述） ====================
 function renderGalleryListView() {
+    const cfg = CONFIG.gallery;
     const renderCount = currentView === 'gallery'
         ? galleryPathLength + 3
         : Math.ceil(canvasHeight / CONFIG.list.itemStep) + 4;
@@ -588,6 +621,24 @@ function renderGalleryListView() {
         }
 
         ctx.drawImage(item.img, finalState.x, finalState.y, finalState.width, finalState.height);
+
+        // 新增：画廊缩略图下方文字描述（仅画廊视图、非大图状态显示，不影响其他页面）
+        if (currentView === 'gallery' && !finalState.isFeatured && cfg.textEnabled) {
+            const imgData = IMAGES[imgIdx];
+            const scaleRatio = finalState.width / cfg.thumbBaseWidth;
+            const fontSize = cfg.textFontSize * scaleRatio;
+
+            ctx.fillStyle = cfg.textColor;
+            ctx.font = `${fontSize}px Inter, sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(
+                imgData.title,
+                finalState.x,
+                finalState.y + finalState.height + cfg.textOffsetY * scaleRatio
+            );
+        }
+
         ctx.restore();
     }
 
@@ -634,492 +685,71 @@ function renderContactView() {
     ctx.restore();
 }
 
-// ==================== 移动端视图渲染 ====================
-function renderMobileView() {
-    const cfg = MOBILE_CONFIG;
-    const currentIdx = Math.floor(mobileCurrentIndex);
-    const nextIdx = Math.min(currentIdx + 1, totalImages - 1);
-    const frac = mobileCurrentIndex - currentIdx;
-
-    const featuredWidth = canvasWidth * cfg.featuredWidthRatio;
-    const featuredHeight = canvasHeight * cfg.featuredHeightRatio;
-    const featuredX = (canvasWidth - featuredWidth) / 2;
-    const featuredY = cfg.featuredTopOffset;
+// ==================== 【新增】工作经历S型流动页渲染 ====================
+function renderFlowView() {
+    const cfg = CONFIG.flow;
+    const total = flowImageObjects.length;
+    if (total === 0) return;
 
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-    // 当前大图：向上移出+缩小淡出
-    const currentImgItem = imageObjects[currentIdx];
-    if (currentImgItem && currentImgItem.loaded) {
-        const offsetY = frac * featuredHeight * 0.3;
-        const scale = 1 - frac * (1 - cfg.transitionScale);
-        const w = featuredWidth * scale;
-        const h = featuredHeight * scale;
-        const drawX = featuredX + (featuredWidth - w) / 2;
-        const drawY = featuredY - offsetY + (featuredHeight - h) / 2;
+    const itemGap = canvasHeight / cfg.visibleCount;
+
+    for (let i = 0; i < total + cfg.visibleCount; i++) {
+        const idx = i % total;
+        const item = flowImageObjects[idx];
+        if (!item.loaded) continue;
+
+        let baseY = i * itemGap + flowOffset;
+
+        while (baseY < -itemGap * 2) {
+            baseY += total * itemGap;
+        }
+        while (baseY > canvasHeight + itemGap * 2) {
+            baseY -= total * itemGap;
+        }
+
+        const progress = baseY / canvasHeight;
+
+        const scaleCurve = Math.sin(progress * Math.PI);
+        const finalScale = (cfg.minScale + scaleCurve * (cfg.maxScale - cfg.minScale)) * item.randomScale;
+
+        const arcX = Math.sin(progress * Math.PI * 2) * cfg.arcWidth;
+        const baseX = canvasWidth / 2 + arcX + item.randomOffsetX;
+
+        const imgWidth = cfg.baseWidth * finalScale;
+        const imgHeight = cfg.baseHeight * finalScale;
+        const finalX = baseX - imgWidth / 2;
+        const finalY = baseY - imgHeight / 2;
+
+        const opacity = clamp(scaleCurve * 1.5, 0, 1);
+        if (opacity <= 0.01) continue;
 
         ctx.save();
-        ctx.globalAlpha = 1 - frac;
-        ctx.drawImage(currentImgItem.img, drawX, drawY, w, h);
+        ctx.globalAlpha = opacity;
+
+        if (cfg.hasBorder) {
+            const border = 4 * finalScale;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(finalX - border, finalY - border, imgWidth + border * 2, imgHeight + border * 2);
+        }
+
+        ctx.drawImage(item.img, finalX, finalY, imgWidth, imgHeight);
+
+        const textY = finalY + imgHeight + 8 * finalScale;
+        const titleSize = cfg.titleFontSize * finalScale;
+        const subtitleSize = cfg.subtitleFontSize * finalScale;
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = cfg.titleColor;
+        ctx.font = `${titleSize}px Inter, sans-serif`;
+        ctx.fillText(item.title, baseX, textY);
+
+        ctx.fillStyle = cfg.subtitleColor;
+        ctx.font = `${subtitleSize}px Inter, sans-serif`;
+        ctx.fillText(item.subtitle, baseX, textY + subtitleSize + 4);
+
         ctx.restore();
     }
-
-    // 下一张大图：从下方移入+放大淡入
-    const nextImgItem = imageObjects[nextIdx];
-    if (nextImgItem && nextImgItem.loaded && frac > 0) {
-        const offsetY = (1 - frac) * featuredHeight * 0.3;
-        const scale = cfg.transitionScale + frac * (1 - cfg.transitionScale);
-        const w = featuredWidth * scale;
-        const h = featuredHeight * scale;
-        const drawX = featuredX + (featuredWidth - w) / 2;
-        const drawY = featuredY + offsetY + (featuredHeight - h) / 2;
-
-        ctx.save();
-        ctx.globalAlpha = frac;
-        ctx.drawImage(nextImgItem.img, drawX, drawY, w, h);
-        ctx.restore();
-    }
-
-    // 标题+副标题
-    const currentData = IMAGES[Math.round(mobileCurrentIndex)];
-    const titleY = featuredY + featuredHeight + cfg.titleOffsetY;
-    ctx.fillStyle = '#1a1a1a';
-    ctx.font = `${cfg.titleFontSize}px Inter, sans-serif`;
-    ctx.textBaseline = 'top';
-    ctx.textAlign = 'left';
-    ctx.fillText(currentData.title, cfg.titleOffsetX, titleY);
-
-    if (currentData.subtitle) {
-        ctx.font = `${cfg.subtitleFontSize}px Inter, sans-serif`;
-        ctx.fillStyle = '#666666';
-        ctx.fillText(currentData.subtitle, cfg.titleOffsetX, titleY + cfg.titleFontSize + 8);
-    }
-
-    // 底部横向缩略图
-    const thumbY = canvasHeight - cfg.thumbAreaHeight + (cfg.thumbAreaHeight - cfg.thumbHeight) / 2;
-    const targetOffset = (canvasWidth / 2) - (cfg.thumbWidth / 2) - Math.round(mobileCurrentIndex) * (cfg.thumbWidth + cfg.thumbGap);
-    mobileThumbOffset = lerp(mobileThumbOffset, targetOffset, 0.12);
-
-    ctx.save();
-    ctx.translate(mobileThumbOffset, 0);
-    for (let i = 0; i < totalImages; i++) {
-        const thumb = imageObjects[i];
-        if (!thumb.loaded) continue;
-        const x = cfg.thumbStartX + i * (cfg.thumbWidth + cfg.thumbGap);
-        const isActive = i === Math.round(mobileCurrentIndex);
-
-        const scale = isActive ? 1.1 : 0.9;
-        const w = cfg.thumbWidth * scale;
-        const h = cfg.thumbHeight * scale;
-        const drawX = x + (cfg.thumbWidth - w) / 2;
-        const drawY = thumbY + (cfg.thumbHeight - h) / 2;
-
-        ctx.globalAlpha = isActive ? 1 : 0.5;
-        ctx.drawImage(thumb.img, drawX, drawY, w, h);
-    }
-    ctx.restore();
 }
-
-// ==================== 滚轮事件 ====================
-window.addEventListener("wheel", (e) => {
-    if (isEntering || isViewTransitioning || isContactTransitioning) return;
-    if (currentView === 'projects' || currentView === 'contact' || isMobile) return;
-    e.preventDefault();
-
-    if (currentView === 'gallery') {
-        galleryTargetOffset += e.deltaY * CONFIG.gallery.scrollSensitivity;
-        galleryLastWheelTime = performance.now();
-        galleryIsSnapping = false;
-        gallerySnapCompleted = false;
-        gallerySnapTimer = 0;
-    } else {
-        listTargetOffset += e.deltaY * CONFIG.list.scrollSensitivity;
-        listLastWheelTime = performance.now();
-        listIsSnapping = false;
-        listSnapCompleted = false;
-        listSnapTimer = 0;
-    }
-}, { passive: false });
-
-// ==================== 移动端触摸滑动事件 ====================
-canvas.addEventListener('touchstart', (e) => {
-    if (!isMobile || currentView === 'contact') return;
-    mobileTouchStartY = e.touches[0].clientY;
-    mobileTouchDelta = 0;
-}, { passive: true });
-
-canvas.addEventListener('touchmove', (e) => {
-    if (!isMobile || currentView === 'contact') return;
-    const currentY = e.touches[0].clientY;
-    mobileTouchDelta = currentY - mobileTouchStartY;
-
-    const deltaIndex = -mobileTouchDelta * MOBILE_CONFIG.scrollSensitivity;
-    mobileTargetIndex = clamp(mobileCurrentIndex + deltaIndex, 0, totalImages - 1);
-}, { passive: true });
-
-canvas.addEventListener('touchend', () => {
-    if (!isMobile || currentView === 'contact') return;
-    mobileTargetIndex = Math.round(mobileTargetIndex);
-    mobileTargetIndex = clamp(mobileTargetIndex, 0, totalImages - 1);
-    mobileTouchDelta = 0;
-}, { passive: true });
-
-// ==================== 鼠标移动事件（Projects分类hover） ====================
-canvas.addEventListener('mousemove', (e) => {
-    if (currentView !== 'projects' || isMobile) return;
-    const rect = canvas.getBoundingClientRect();
-    projectsMouseX = e.clientX - rect.left;
-    projectsMouseY = e.clientY - rect.top;
-
-    const cfg = PROJECTS_CONFIG;
-    const contentTop = cfg.navHeight + cfg.topPadding;
-    const categoryStartY = contentTop + cfg.categoryStartY;
-    let hoverIdx = -1;
-
-    for (let i = 0; i < totalProjectsCategories; i++) {
-        const textCenterY = categoryStartY + i * cfg.categoryGapY;
-        const hitAreaHalf = cfg.lineHeight / 2 + 4;
-        if (projectsMouseX >= 0 && projectsMouseX <= 220
-            && projectsMouseY >= textCenterY - hitAreaHalf
-            && projectsMouseY <= textCenterY + hitAreaHalf) {
-            hoverIdx = i;
-            break;
-        }
-    }
-
-    if (hoverIdx >= 0) {
-        projectsHoverCategory = hoverIdx;
-        lastHoverCategory = hoverIdx;
-    } else {
-        projectsHoverCategory = -1;
-    }
-});
-
-// ==================== 鼠标点击事件（Projects分类选中） ====================
-canvas.addEventListener('click', () => {
-    if (currentView !== 'projects' || isMobile) return;
-    if (projectsHoverCategory < 0) return;
-
-    projectsCurrentCategory = projectsHoverCategory;
-    projectsCarouselIndex = 0;
-    projectsCarouselNextIndex = 1;
-    projectsCarouselFadeProgress = 1;
-    restartCarousel();
-});
-
-// ==================== 重启轮播定时器 ====================
-function restartCarousel() {
-    if (projectsCarouselTimer) clearInterval(projectsCarouselTimer);
-    projectsCarouselFadeProgress = 1;
-
-    projectsCarouselTimer = setInterval(() => {
-        const activeCat = PROJECTS_DATA[projectsCurrentCategory];
-        if (activeCat.images.length <= 1) return;
-
-        projectsCarouselIndex = projectsCarouselNextIndex;
-        projectsCarouselNextIndex = getLoopIndex(projectsCarouselNextIndex + 1, activeCat.images.length);
-        projectsCarouselFadeProgress = 0;
-    }, PROJECTS_CONFIG.carouselInterval);
-}
-
-// ==================== Tab切换事件 ====================
-document.getElementById('exploreBtn').addEventListener('click', () => {
-    if (isViewTransitioning || isContactTransitioning) return;
-    // 移动端统一显示移动端视图
-    if (isMobile) {
-        currentView = 'gallery';
-        mobileCurrentIndex = 0;
-        mobileTargetIndex = 0;
-        return;
-    }
-    if (currentView === 'list') return;
-
-    if (projectsCarouselTimer) {
-        clearInterval(projectsCarouselTimer);
-        projectsCarouselTimer = null;
-    }
-
-    galleryIsSnapping = false;
-    gallerySnapCompleted = false;
-    gallerySnapTimer = 0;
-
-    currentView = 'list';
-    isViewTransitioning = true;
-    viewTransitionProgress = 0;
-    viewTransitionDirection = 'toList';
-
-    const currentIndex = Math.round(galleryCurrentOffset);
-    listTargetOffset = currentIndex;
-    listCurrentOffset = currentIndex;
-});
-
-document.getElementById('projectsBtn').addEventListener('click', () => {
-    if (isViewTransitioning || isContactTransitioning) return;
-    // 移动端统一显示移动端视图
-    if (isMobile) {
-        currentView = 'gallery';
-        mobileCurrentIndex = 0;
-        mobileTargetIndex = 0;
-        return;
-    }
-    if (currentView === 'projects') return;
-
-    listIsSnapping = false;
-    listSnapCompleted = false;
-    listSnapTimer = 0;
-    galleryIsSnapping = false;
-    gallerySnapCompleted = false;
-
-    currentView = 'projects';
-    projectsEnterProgress = 0;
-    projectsCurrentCategory = 0;
-    projectsLineY = PROJECTS_CONFIG.categoryStartY;
-    projectsCarouselIndex = 0;
-    projectsCarouselNextIndex = 1;
-    projectsCarouselFadeProgress = 1;
-    restartCarousel();
-});
-
-document.getElementById('contactBtn').addEventListener('click', () => {
-    if (currentView === 'contact' || isViewTransitioning || isContactTransitioning) return;
-
-    if (projectsCarouselTimer) {
-        clearInterval(projectsCarouselTimer);
-        projectsCarouselTimer = null;
-    }
-    galleryIsSnapping = false;
-    listIsSnapping = false;
-
-    contactFromView = currentView;
-    isContactTransitioning = true;
-    contactTransitionProgress = 0;
-    contactEnterProgress = 0;
-});
-
-// ==================== 分类下拉点击跳转 ====================
-document.querySelectorAll('.dropdown span').forEach(item => {
-    item.addEventListener('click', () => {
-        // 移动端不响应下拉跳转
-        if (isMobile) return;
-        const type = item.dataset.type;
-        const targetIndex = categoryIndexMap[type];
-        if (targetIndex === undefined) return;
-
-        if (currentView !== 'list') {
-            document.getElementById('exploreBtn').click();
-            setTimeout(() => {
-                listTargetOffset = targetIndex;
-                listLastWheelTime = performance.now();
-                listIsSnapping = false;
-                listSnapCompleted = false;
-                listSnapTimer = 0;
-            }, 80);
-        } else {
-            listTargetOffset = targetIndex;
-            listLastWheelTime = performance.now();
-            listIsSnapping = false;
-            listSnapCompleted = false;
-            listSnapTimer = 0;
-        }
-    });
-});
-
-// ==================== Logo点击：回到蛇形画廊 + 重新入场 ====================
-document.getElementById('logoBtn').addEventListener('click', () => {
-    if (isViewTransitioning || isContactTransitioning) return;
-
-    if (projectsCarouselTimer) {
-        clearInterval(projectsCarouselTimer);
-        projectsCarouselTimer = null;
-    }
-
-    currentView = 'gallery';
-    listIsSnapping = false;
-    listSnapCompleted = false;
-
-    isEntering = true;
-    enterTimer = 0;
-
-    galleryTargetOffset = 0;
-    galleryCurrentOffset = 0;
-    galleryIsSnapping = false;
-    gallerySnapCompleted = false;
-
-    // 移动端重置索引
-    if (isMobile) {
-        mobileCurrentIndex = 0;
-        mobileTargetIndex = 0;
-    }
-});
-
-// ==================== 主渲染循环 ====================
-function render() {
-    const deltaTime = 1 / 60;
-    const now = performance.now();
-
-    // 1. 全局入场动画
-    if (isEntering) {
-        enterTimer += deltaTime;
-        if (enterTimer >= CONFIG.enterDuration + CONFIG.enterMaxDelay) {
-            isEntering = false;
-            galleryLastWheelTime = 0;
-        }
-    }
-
-    // 2. Projects视图入场动画
-    if (currentView === 'projects' && projectsEnterProgress < 1) {
-        projectsEnterProgress = clamp(projectsEnterProgress + deltaTime / PROJECTS_CONFIG.enterDuration, 0, 1);
-    }
-
-    // 3. Projects hover + 轮播进度更新
-    if (currentView === 'projects') {
-        if (projectsHoverCategory >= 0) {
-            projectsHoverProgress = clamp(projectsHoverProgress + deltaTime / PROJECTS_CONFIG.thumbFadeDuration, 0, 1);
-        } else {
-            projectsHoverProgress = clamp(projectsHoverProgress - deltaTime / PROJECTS_CONFIG.thumbFadeDuration, 0, 1);
-        }
-        if (projectsCarouselFadeProgress < 1) {
-            projectsCarouselFadeProgress = clamp(projectsCarouselFadeProgress + deltaTime / PROJECTS_CONFIG.carouselFadeDuration, 0, 1);
-        }
-    }
-
-    // 4. 普通视图切换动画
-    if (isViewTransitioning) {
-        viewTransitionProgress += deltaTime / CONFIG.viewTransitionDuration;
-        if (viewTransitionProgress >= 1) {
-            viewTransitionProgress = 1;
-            isViewTransitioning = false;
-        }
-    }
-
-    // 5. Contact切换过渡动画
-    if (isContactTransitioning) {
-        contactTransitionProgress += deltaTime / CONTACT_CONFIG.transitionDuration;
-        if (contactTransitionProgress >= 1) {
-            contactTransitionProgress = 1;
-            isContactTransitioning = false;
-            currentView = 'contact';
-        }
-        contactEnterProgress = clamp((contactTransitionProgress - CONTACT_CONFIG.contentFadeDelay) / (1 - CONTACT_CONFIG.contentFadeDelay), 0, 1);
-    }
-
-    // 6. 移动端平滑滚动
-    if (isMobile && currentView !== 'contact') {
-        mobileCurrentIndex = lerp(mobileCurrentIndex, mobileTargetIndex, MOBILE_CONFIG.smoothFactor);
-    }
-
-    // 7. 画廊视图吸附逻辑
-    if (currentView === 'gallery' && !isEntering && !isViewTransitioning && !isContactTransitioning && !isMobile
-        && now - galleryLastWheelTime > 120 && !gallerySnapCompleted) {
-        const nearest = Math.round(galleryTargetOffset);
-        const diff = nearest - galleryTargetOffset;
-        if (Math.abs(diff) > CONFIG.gallery.snapThreshold) {
-            galleryTargetOffset += diff * CONFIG.gallery.snapFactor;
-        } else {
-            galleryTargetOffset = nearest;
-            if (Math.abs(galleryCurrentOffset - nearest) < CONFIG.gallery.snapThreshold) {
-                if (!galleryIsSnapping) {
-                    galleryIsSnapping = true;
-                    gallerySnapTimer = 0;
-                }
-            }
-        }
-    }
-    if (galleryIsSnapping && currentView === 'gallery') {
-        gallerySnapTimer += deltaTime;
-        if (gallerySnapTimer >= Math.max(CONFIG.gallery.snapHideDuration, CONFIG.gallery.leftSnapHideDuration)) {
-            galleryIsSnapping = false;
-            gallerySnapCompleted = true;
-        }
-    }
-
-    // 8. 列表视图吸附逻辑
-    if (currentView === 'list' && !isEntering && !isViewTransitioning && !isContactTransitioning && !isMobile
-        && now - listLastWheelTime > 120 && !listSnapCompleted) {
-        const nearest = Math.round(listTargetOffset);
-        const diff = nearest - listTargetOffset;
-        if (Math.abs(diff) > CONFIG.list.snapThreshold) {
-            listTargetOffset += diff * CONFIG.list.snapFactor;
-        } else {
-            listTargetOffset = nearest;
-            if (Math.abs(listCurrentOffset - nearest) < CONFIG.list.snapThreshold) {
-                if (!listIsSnapping) {
-                    listIsSnapping = true;
-                    listSnapTimer = 0;
-                }
-            }
-        }
-    }
-    if (listIsSnapping && currentView === 'list') {
-        listSnapTimer += deltaTime;
-        if (listSnapTimer >= 0.3) {
-            listIsSnapping = false;
-            listSnapCompleted = true;
-        }
-    }
-
-    // 9. 平滑插值 + 列表偏移归一化
-    if (currentView === 'gallery' || isViewTransitioning) {
-        galleryCurrentOffset = lerp(galleryCurrentOffset, galleryTargetOffset, CONFIG.gallery.smoothFactor);
-    }
-    if (currentView === 'list' || isViewTransitioning) {
-        listCurrentOffset = lerp(listCurrentOffset, listTargetOffset, CONFIG.gallery.smoothFactor);
-
-        if (listCurrentOffset >= totalImages) {
-            listCurrentOffset -= totalImages;
-            listTargetOffset -= totalImages;
-        }
-        if (listCurrentOffset < 0) {
-            listCurrentOffset += totalImages;
-            listTargetOffset += totalImages;
-        }
-    }
-
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
-    // 10. 分状态分视图渲染
-    if (isContactTransitioning) {
-        const fadeOutProgress = easeInQuad(contactTransitionProgress);
-
-        ctx.save();
-        ctx.globalAlpha = 1 - fadeOutProgress;
-        ctx.translate(0, fadeOutProgress * 80);
-        if (contactFromView === 'projects') {
-            renderProjectsView();
-        } else if (isMobile) {
-            renderMobileView();
-        } else {
-            renderGalleryListView();
-        }
-        ctx.restore();
-
-        renderContactView();
-    } else if (currentView === 'contact') {
-        renderContactView();
-    } else if (isMobile) {
-        // 移动端除contact外统一渲染移动端视图
-        renderMobileView();
-    } else if (currentView === 'projects') {
-        renderProjectsView();
-    } else {
-        renderGalleryListView();
-    }
-
-    requestAnimationFrame(render);
-}
-
-// ==================== 初始化 ====================
-function init() {
-    resizeCanvas();
-    initImages();
-    galleryTargetOffset = 0;
-    galleryCurrentOffset = 0;
-    listTargetOffset = 0;
-    listCurrentOffset = 0;
-    projectsLineY = PROJECTS_CONFIG.categoryStartY;
-    requestAnimationFrame(render);
-}
-
-window.addEventListener("resize", resizeCanvas);
-window.addEventListener("load", init);

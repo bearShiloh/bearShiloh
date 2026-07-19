@@ -11,10 +11,11 @@
 
 <body>
     <header class="nav">
-        <span class="topTab" id="logoBtn">SHILOH</span>
+        <span class="topTab" id="workFlowBtn">工作经历</span>
+        <span class="topTab" id="logoBtn">插画作品</span>
 
         <div class="nav-item explore-menu">
-            <span id="exploreBtn">Explore</span>
+            <span id="exploreBtn">fitting搭配</span>
             <div class="dropdown">
                 <span data-type="People">People</span>
                 <span data-type="Portraits">Portraits</span>
@@ -25,14 +26,27 @@
             </div>
         </div>
 
-        <span class="topTab" id="projectsBtn">Projects</span>
-        <span id="contactBtn" class="topTab">Contact</span>
+        <span class="topTab" id="projectsBtn">企划</span>
+        <span id="contactBtn" class="topTab">个人性格简介</span>
     </header>
 
     <canvas id="galleryCanvas"></canvas>
-
+    <!-- 
     <script src="config.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js"></script> -->
+    <!-- 配置和数据更先引入 -->
+    <script src="config.js"></script>
+
+    <!-- 各Tab模块 -->
+    <script src="gallery.js"></script>
+    <script src="explore.js"></script>
+    <script src="projects.js"></script>
+    <script src="contact.js"></script>
+    <script src="mobile.js"></script>
+    <script src="flow.js"></script>
+
+    <!-- 公共主逻辑最后引入 -->
+    <script src="common.js"></script>
 </body>
 
 </html>
