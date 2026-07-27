@@ -32,7 +32,7 @@ function renderFlowView() {
     const total = flowImageObjects.length;
     if (total === 0) return;
 
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
     const itemGap = canvasHeight / cfg.visibleCount;

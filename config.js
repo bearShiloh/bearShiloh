@@ -2,6 +2,10 @@
 const CONFIG = {
     // ========== 蛇形画廊配置（Logo触发） ==========
     gallery: {
+        featuredWidth: 600,       // 大图宽度，改这个
+        featuredHeight: 450,      // 大图高度，改这个
+        featuredOffsetLeft: 80,   // 大图左边距
+        featuredOffsetBottom: 80, // 大图底边距
         arcHeight: 80,        // 弧度高度，值越大弯曲越明显，30-60效果最佳
         textEnabled: true,    // 缩略图文字开关
         textFontSize: 12,     // 文字基础字号
@@ -12,20 +16,21 @@ const CONFIG = {
         perspectiveStrength: 1.3,    // 透视强度，值越大近大远小的对比越强烈
         depthFade: 0.25,             // 边缘透明度衰减，0为完全不衰减，越大边缘越透明
         rows: 3,
-        colsPerRow: 13,
-        thumbBaseWidth: 82,
-        thumbHeightMin: 88,
+        colsPerRow: 10,
+        thumbBaseWidth: 180,
+        thumbHeightMin: 220,
         thumbHeightMax: 118,
         gapX: 142,
         gapY: 172,
-        startX: 42,
+        startX: 80,        // 边缘边距，保持原有数值即可
+        featuredOffsetLeft: 80, //【新增】左下角大图左边距
         startY: 106,
         staggerX: 20,
         staggerY: 16,
         sizeRandom: 0.12,
 
-        featuredWidth: 450,
-        featuredHeight: 540,
+        featuredWidth: 500,
+        featuredHeight: 880,
         featuredOffsetRight: 70,
         featuredOffsetBottom: 70,
 

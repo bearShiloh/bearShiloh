@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masculin Féminin Layout Demo</title>
+    <title>MASCULIN Photo Series</title>
     <style>
         * {
             margin: 0;
@@ -12,149 +12,219 @@
             box-sizing: border-box;
         }
 
+        html,
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: #f0f0eb;
+            height: 100%;
+            overflow: hidden;
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
         }
 
-        /* 核心容器 严格3:4竖版比例 */
-        .page-wrap {
-            width: min(90vw, 600px);
-            aspect-ratio: 3 / 4;
-            background: #f3efe0;
-            /* 复古米黄纸张底色，匹配截图 */
-            position: relative;
-            padding: 6%;
-            overflow: hidden;
-        }
-
-        /* 淡手绘草稿水印（和原图细碎手写线条一致） */
-        .page-wrap::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 20 L40 15 M60 70 L90 65 M20 80 L30 95 M75 10 L85 40' stroke='%23b8b4a8' stroke-width='0.3' fill='none'/%3E%3C/svg%3E");
-            opacity: 0.12;
-            pointer-events: none;
-        }
-
-        /* 顶部标题 */
-        .title-top {
-            font-size: clamp(22px, 4vw, 32px);
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #111111;
-            margin-bottom: 12%;
-        }
-
-        /* 3行4列照片网格 */
-        .photo-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            gap: 4%;
-            width: 100%;
-            height: 60%;
-        }
-
-        .photo-item {
+        .wrapper {
             width: 100%;
             height: 100%;
-            background: transparent;
+            position: relative;
+            background-color: #f7f3e6;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 6vw 8vw;
+            display: flex;
+            align-items: center;
+            gap: 4vw;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.7s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 左侧图片网格 */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 2px;
+            width: 52%;
+            aspect-ratio: 5 / 4;
+        }
+
+        .grid-item {
+            width: 100%;
+            height: 100%;
             overflow: hidden;
         }
 
-        .photo-item img {
-            width: 100%;
+        .grid-item img {
+            width: 90%;
             height: 100%;
             object-fit: cover;
             filter: grayscale(100%);
-            /* 统一黑白胶片效果 */
         }
 
-        /* 文字方块（原图Godard黑块） */
-        .photo-item.text-block {
-            background: #000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: clamp(12px, 2vw, 18px);
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            line-height: 1.4;
-            text-align: center;
+        /* 右侧文字信息 */
+        .info-text {
+            width: 40%;
         }
 
-        /* 底部标题 */
-        .title-bottom {
+        .info-text h1 {
+            font-size: 40px;
+            font-weight: 600;
+            letter-spacing: 0;
+            margin-bottom: 102px;
+            text-align: right;
+        }
+
+        .info-text p {
+            font-size: 12px;
+            line-height: 20px;
+            letter-spacing: 0;
+            font-family: 'Inter', 'Helvetica Neue', Helvetica, 'Arial', sans-serif;
+            text-align: right;
+        }
+
+        /* 左右点击区域 */
+        .click-left {
             position: absolute;
-            bottom: 6%;
-            right: 6%;
-            font-size: clamp(22px, 4vw, 32px);
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #111111;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            cursor: w-resize;
+        }
+
+        .click-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            cursor: e-resize;
         }
     </style>
 </head>
 
 <body>
-    <div class="page-wrap">
-        <!-- 顶部标题 -->
-        <h1 class="title-top">Masculin</h1>
+    <div class="wrapper">
+        <!-- 幻灯片1（截图页面） -->
+        <div class="slide active">
+            <div class="photo-grid">
+                <div class="grid-item"><img src="https://picsum.photos/id/1005/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1027/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1011/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1062/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1048/400/400"></div>
 
-        <!-- 3行4列规整照片网格 -->
-        <div class="photo-grid">
-            <!-- 第一行 -->
-            <div class="photo-item"></div>
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/1005/300/400" alt="portrait">
-            </div>
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/1027/300/400" alt="portrait">
-            </div>
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/1011/300/400" alt="portrait">
-            </div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1060/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1024/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1069/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1035/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1036/400/400"></div>
 
-            <!-- 第二行 -->
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/64/300/400" alt="portrait">
-            </div>
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/64/300/400" alt="portrait">
-            </div>
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/64/300/400" alt="portrait">
-            </div>
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/1006/300/400" alt="portrait">
-            </div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1041/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1043/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1047/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1048/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1066/400/400"></div>
 
-            <!-- 第三行 -->
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/1013/300/400" alt="portrait">
+                <div class="grid-item"><img src="https://picsum.photos/id/1069/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1022/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1072/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1074/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1071/400/400"></div>
             </div>
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/1024/300/400" alt="portrait">
+            <div class="info-text">
+                <h1>MASCULIN</h1>
+                <p>SERIES / 2021–2024</p>
+                <p>MEDIUM / 35MM FILM</p>
+                <p>QUANTITY / 20 FRAMES</p>
             </div>
-            <div class="photo-item">
-                <img src="https://picsum.photos/id/1025/300/400" alt="portrait">
-            </div>
-            <div class="photo-item"></div>
         </div>
 
-        <!-- 底部标题 -->
-        <h2 class="title-bottom">Féminin</h2>
+        <!-- 你后续可以继续新增 .slide 作为第二页、第三页 -->
+        <div class="slide">
+            <div class="photo-grid">
+                <div class="grid-item"><img src="https://picsum.photos/id/1018/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1019/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1020/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1021/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1023/400/400"></div>
+
+                <div class="grid-item"><img src="https://picsum.photos/id/1003/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1004/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1006/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1008/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1009/400/400"></div>
+
+                <div class="grid-item"><img src="https://picsum.photos/id/1012/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1013/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1014/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1015/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1016/400/400"></div>
+
+                <div class="grid-item"><img src="https://picsum.photos/id/1052/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1054/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1056/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1058/400/400"></div>
+                <div class="grid-item"><img src="https://picsum.photos/id/1059/400/400"></div>
+            </div>
+            <div class="info-text">
+                <h1>NATURE</h1>
+                <p>SERIES / 2022–2025</p>
+                <p>MEDIUM / DIGITAL</p>
+                <p>QUANTITY / 24 FRAMES</p>
+            </div>
+        </div>
+
+        <!-- 左右点击区域 -->
+        <div class="click-left"></div>
+        <div class="click-right"></div>
     </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const total = slides.length;
+        let current = 0;
+        let isAnimating = false;
+        const duration = 700; // 和css transition保持一致
+
+        // 切换函数
+        function goTo(nextIndex) {
+            if (isAnimating || nextIndex < 0 || nextIndex >= total) return;
+            isAnimating = true;
+            slides[current].classList.remove('active');
+            current = nextIndex;
+            slides[current].classList.add('active');
+            setTimeout(() => { isAnimating = false }, duration);
+        }
+        function next() { goTo(current + 1); }
+        function prev() { goTo(current - 1); }
+
+        // 点击左右区域
+        document.querySelector('.click-left').addEventListener('click', prev);
+        document.querySelector('.click-right').addEventListener('click', next);
+
+        // 鼠标滚轮
+        document.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (e.deltaY > 0) {
+                next();
+            } else {
+                prev();
+            }
+        }, { passive: false });
+
+        // 键盘左右箭头（附加功能）
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') next();
+            if (e.key === 'ArrowLeft') prev();
+        })
+    </script>
 </body>
 
 </html>

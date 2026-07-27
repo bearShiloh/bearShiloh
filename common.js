@@ -246,7 +246,7 @@ window.addEventListener("wheel", (e) => {
     if (currentView === 'projects' || currentView === 'contact') return;
 
     if (currentView === 'gallery') {
-        galleryTargetOffset += e.deltaY * CONFIG.gallery.scrollSensitivity;
+        galleryTargetOffset -= e.deltaY * CONFIG.gallery.scrollSensitivity;
         galleryLastWheelTime = performance.now();
         galleryIsSnapping = false;
         gallerySnapCompleted = false;
