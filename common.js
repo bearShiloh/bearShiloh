@@ -71,8 +71,9 @@ function resizeCanvas() {
     initFlowImages();
 }
 document.getElementById('workFlowBtn').addEventListener('click', () => {
-    hidePortfolio(); // 新增这行
-
+    if (typeof hidePortfolio === 'function') hidePortfolio();
+    if (typeof hideFitting === 'function') hideFitting();
+    canvas.style.display = 'block';// 新增这行
     if (isViewTransitioning || isContactTransitioning) return;
     // 清理其他页面的定时器
     if (projectsCarouselTimer) {
@@ -236,7 +237,7 @@ function renderGalleryListView() {
 window.addEventListener("wheel", (e) => {
 
     // 新增：作品集页面允许原生滚动
-    if (currentView === 'portfolio') return;
+    if (currentView === 'portfolio' || currentView === 'fitting') return;
 
     if (isEntering || isViewTransitioning || isContactTransitioning) return;
 
@@ -352,7 +353,9 @@ canvas.addEventListener('mousemove', (e) => {
 
 // Tab切换事件
 document.getElementById('exploreBtn').addEventListener('click', () => {
-    hidePortfolio(); // 新增这行
+    if (typeof hidePortfolio === 'function') hidePortfolio();
+    if (typeof hideFitting === 'function') hideFitting();
+    canvas.style.display = 'block'; // 新增这行
     if (isViewTransitioning || isContactTransitioning) return;
     if (isMobile) {
         currentView = 'gallery';
@@ -382,7 +385,9 @@ document.getElementById('exploreBtn').addEventListener('click', () => {
 });
 
 document.getElementById('projectsBtn').addEventListener('click', () => {
-    hidePortfolio(); // 新增这行
+    if (typeof hidePortfolio === 'function') hidePortfolio();
+    if (typeof hideFitting === 'function') hideFitting();
+    canvas.style.display = 'block';// 新增这行
     if (isViewTransitioning || isContactTransitioning) return;
     if (isMobile) {
         currentView = 'gallery';
@@ -409,7 +414,9 @@ document.getElementById('projectsBtn').addEventListener('click', () => {
 });
 
 document.getElementById('contactBtn').addEventListener('click', () => {
-    hidePortfolio(); // 新增这行
+    if (typeof hidePortfolio === 'function') hidePortfolio();
+    if (typeof hideFitting === 'function') hideFitting();
+    canvas.style.display = 'block'; // 新增这行
     if (currentView === 'contact' || isViewTransitioning || isContactTransitioning) return;
 
     if (projectsCarouselTimer) {
@@ -454,8 +461,9 @@ document.querySelectorAll('.dropdown span').forEach(item => {
 
 // Logo点击回到首页
 document.getElementById('logoBtn').addEventListener('click', () => {
-    hidePortfolio(); // 新增这行
-
+    if (typeof hidePortfolio === 'function') hidePortfolio();
+    if (typeof hideFitting === 'function') hideFitting();
+    canvas.style.display = 'block'; // 新增这行
     if (isViewTransitioning || isContactTransitioning) return;
 
     if (projectsCarouselTimer) {

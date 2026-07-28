@@ -30,7 +30,7 @@ const CONFIG = {
         sizeRandom: 0.12,
 
         featuredWidth: 500,
-        featuredHeight: 880,
+        featuredHeight: 730,
         featuredOffsetRight: 70,
         featuredOffsetBottom: 70,
 

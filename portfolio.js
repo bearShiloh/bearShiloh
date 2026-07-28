@@ -175,12 +175,13 @@ function showPortfolio() {
     if (typeof galleryIsSnapping !== 'undefined') galleryIsSnapping = false;
     if (typeof listIsSnapping !== 'undefined') listIsSnapping = false;
 
+    // 静态页显示时，Canvas 隐藏，避免滚轮冲突
     canvas.style.display = 'none';
     page.classList.add('active');
 
     currentView = 'portfolio';
     isPortfolioActive = true;
-    currentSlideIndex = 0; // 每次进入重置到第一页
+    currentSlideIndex = 0;
     isSlideAnimating = false;
 }
 
@@ -190,7 +191,17 @@ function hidePortfolio() {
 
     page.classList.remove('active');
     isPortfolioActive = false;
-    canvas.style.display = 'block';
+    // 不主动恢复 Canvas，交给切回 Canvas 的 Tab 统一处理
+}
+const portfolioTab = document.getElementById('Portfolio');
+if (portfolioTab) {
+    portfolioTab.addEventListener('click', () => {
+        if (isViewTransitioning || isContactTransitioning) return;
+
+        // 静态页互切：先关掉另一个，全程不碰 Canvas
+        if (typeof hideFitting === 'function') hideFitting();
+        showPortfolio();
+    });
 }
 
 window.addEventListener('load', initPortfolioPage);
