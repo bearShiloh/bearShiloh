@@ -1,57 +1,952 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SHILOH</title>
-    <link rel="stylesheet" href="style.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&display=swap" rel="stylesheet" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>shiloh — Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', sans-serif;
+            background: #fff;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .view {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* ===== HOME VIEW ===== */
+        #view-home {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        #view-home.dragging {
+            cursor: grabbing;
+        }
+
+        #view-home canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .home-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 36px;
+            pointer-events: none;
+        }
+
+        .home-header .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111;
+            pointer-events: auto;
+            text-transform: lowercase;
+        }
+
+        .home-header nav {
+            display: flex;
+            gap: 24px;
+            pointer-events: auto;
+        }
+
+        .home-header nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #111;
+            transition: opacity .2s;
+        }
+
+        .home-header nav a:hover {
+            opacity: .5;
+        }
+
+        .home-header nav a .zh {
+            font-size: 10px;
+            color: #888;
+            font-weight: 400;
+        }
+
+        .home-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 20px 36px;
+            pointer-events: none;
+        }
+
+        .home-footer .contact {
+            pointer-events: auto;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .home-footer .contact a {
+            color: #111;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .home-footer .status {
+            font-size: 11px;
+            color: #aaa;
+            text-align: right;
+            line-height: 1.8;
+        }
+
+        /* ===== CATEGORY VIEW ===== */
+        #view-category {
+            position: relative;
+            min-height: 100vh;
+        }
+
+        .cat-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 36px;
+            background: transparent;
+            transition: transform .3s ease;
+        }
+
+        .cat-topbar.hidden {
+            transform: translateY(-100%);
+        }
+
+        .cat-topbar .logo {
+            font-size: 15px;
+            font-weight: 700;
+            color: inherit;
+            letter-spacing: 1px;
+        }
+
+        .cat-topbar .tagline {
+            font-size: 10px;
+            opacity: .6;
+            margin-left: 12px;
+        }
+
+        .cat-topbar nav {
+            display: flex;
+            gap: 0;
+        }
+
+        .cat-topbar nav a {
+            color: inherit;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-left: 1px solid currentColor;
+            transition: opacity .2s;
+        }
+
+        .cat-topbar nav a:first-child {
+            border-left: none;
+        }
+
+        .cat-topbar nav a:hover {
+            opacity: .6;
+        }
+
+        .cat-hero {
+            padding: 80px 36px 40px;
+            text-align: center;
+        }
+
+        .cat-hero h1 {
+            font-size: clamp(60px, 12vw, 140px);
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        /* Masonry 6-col layout */
+        .cat-grid {
+            columns: 6;
+            column-gap: 0;
+            padding: 40px 36px 120px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .cat-card {
+            break-inside: avoid;
+            margin-bottom: 0;
+            cursor: pointer;
+            padding: 3rem;
+        }
+
+        .cat-card .card-img-wrap {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .cat-card img {
+            width: auto;
+            max-width: 100%;
+            height: auto;
+            display: block;
+            box-shadow: 2px 2px 3px #0000001a;
+        }
+
+        .cat-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 12px 0 4px;
+        }
+
+        .cat-card p {
+            font-size: 12px;
+            opacity: .7;
+            line-height: 1.5;
+        }
+
+        /* ===== DETAIL VIEW ===== */
+        #view-detail {
+            background: #fff;
+            min-height: 100vh;
+        }
+
+        .detail-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 36px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            transition: transform .3s ease;
+        }
+
+        .detail-topbar.hidden {
+            transform: translateY(-100%);
+        }
+
+        .detail-topbar .back {
+            font-size: 13px;
+            cursor: pointer;
+            opacity: .7;
+        }
+
+        .detail-topbar .back:hover {
+            opacity: 1;
+        }
+
+        .detail-topbar nav {
+            display: flex;
+            gap: 0;
+        }
+
+        .detail-topbar nav a {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-left: 1px solid #ddd;
+            color: #333;
+        }
+
+        .detail-topbar nav a:first-child {
+            border-left: none;
+        }
+
+        .detail-body {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 60px;
+            padding: 60px 36px 120px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .detail-left .main-img {
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .detail-right h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .detail-right .meta {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 24px;
+        }
+
+        .detail-right .desc {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #444;
+        }
+
+        .detail-right .visit-btn {
+            display: inline-block;
+            margin-top: 32px;
+            padding: 12px 32px;
+            border: 1px solid #111;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all .2s;
+        }
+
+        .detail-right .visit-btn:hover {
+            background: #111;
+            color: #fff;
+        }
+
+        /* ===== BOTTOM NAV (分类/详情页) ===== */
+        .bottom-nav {
+            background: #000;
+            padding: 60px 0 40px;
+            height: 600px;
+        }
+
+        .bottom-nav .nav-title {
+            text-align: center;
+            font-size: clamp(48px, 8vw, 100px);
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 40px;
+            display: none;
+        }
+
+        .bottom-nav .nav-items {
+            display: flex;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .bottom-nav .nav-items a {
+            flex: 1;
+            text-align: center;
+            padding: 28px 10px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 1px solid #333;
+            transition: flex .4s cubic-bezier(.25, .8, .25, 1), font-size .4s cubic-bezier(.25, .8, .25, 1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bottom-nav .nav-items a:first-child {
+            border-left: none;
+        }
+
+        .bottom-nav .nav-items a:hover,
+        .bottom-nav .nav-items a.nav-active {
+            flex: 5;
+            font-weight: 800;
+            font-size: 30px;
+            align-items: flex-start;
+        }
+
+        .bottom-nav .copyright {
+            text-align: center;
+            font-size: 11px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* ===== MOBILE MENU OVERLAY (半屏) ===== */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 55vh;
+            z-index: 9999;
+            background: #000;
+            display: none;
+            flex-direction: column;
+            padding: 24px;
+        }
+
+        .menu-overlay.open {
+            display: flex;
+        }
+
+        .menu-overlay .menu-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+
+        .menu-overlay .menu-brand {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .menu-overlay .menu-tagline {
+            color: #888;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+
+        .menu-overlay .menu-close {
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border: 1px solid #444;
+        }
+
+        .menu-overlay .menu-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .menu-overlay .menu-list a {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 600;
+            padding: 16px 0;
+            border-bottom: 1px solid #222;
+            transition: opacity .2s;
+        }
+
+        .menu-overlay .menu-list a:first-child {
+            border-top: 1px solid #222;
+        }
+
+        .menu-overlay .menu-list a:hover {
+            opacity: .6;
+        }
+
+        /* Menu button in topbar */
+        .menu-btn {
+            color: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px 14px;
+            border: 1px solid currentColor;
+            display: none;
+            transition: color .2s, border-color .2s;
+        }
+
+        .menu-btn.menu-open-state {
+            color: #fff;
+            border-color: #555;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .cat-grid {
+                columns: 4;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .cat-grid {
+                columns: 3;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .home-header {
+                padding: 14px 16px;
+            }
+
+            .home-header nav {
+                gap: 12px;
+            }
+
+            .home-header nav a {
+                font-size: 11px;
+            }
+
+            .home-header nav a .zh {
+                font-size: 8px;
+            }
+
+            .home-footer {
+                padding: 14px 16px;
+            }
+
+            .cat-topbar {
+                padding: 12px 16px;
+            }
+
+            .cat-topbar .tagline {
+                display: none;
+            }
+
+            .cat-topbar nav {
+                display: none;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .cat-hero {
+                padding: 50px 16px 24px;
+            }
+
+            .cat-grid {
+                columns: 2;
+                padding: 20px 16px 80px;
+                column-gap: 14px;
+            }
+
+            .detail-body {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 30px 16px 100px;
+            }
+
+            .detail-topbar nav {
+                display: none;
+            }
+
+            .bottom-nav .nav-items {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .bottom-nav .nav-items a {
+                font-size: 16px;
+                padding: 18px 40px;
+                border-left: 1px solid #555 !important;
+                border-right: 1px solid #555;
+                max-width: none;
+                width: auto;
+            }
+
+            .bottom-nav .nav-items a:hover,
+            .bottom-nav .nav-items a.nav-active {
+                flex: 1;
+                font-size: 20px;
+            }
+
+            .bottom-nav .nav-title {
+                font-size: 36px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cat-grid {
+                columns: 1;
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <header class="nav">
-        <span class="topTab" id="workFlowBtn">图标</span>
-        <span class="topTab" id="Portfolio">作品集 / Portfolio</span>
 
-        <span class="topTab" id="logoBtn">插画作品 / illustration</span>
-
-        <div class="nav-item explore-menu">
-            <span id="fitting">搭配 / fitting</span>
-            <span style="display: none;" id="exploreBtn">exploreBtn</span>
-            <!-- <div class="dropdown">
-                <span data-type="People">People</span>
-                <span data-type="Portraits">Portraits</span>
-                <span data-type="Nature">Nature</span>
-                <span data-type="B&W">B&W</span>
-                <span data-type="Still life">Still life</span>
-                <span data-type="Commercial">Commercial</span>
-            </div> -->
+    <!-- ========== MOBILE MENU OVERLAY ========== -->
+    <div class="menu-overlay" id="menu-overlay">
+        <div class="menu-header">
+            <div><span class="menu-brand">SHILOH</span><span class="menu-tagline">Curated portfolio.</span></div>
+            <span class="menu-close" id="menu-close">| Close |</span>
         </div>
+        <div class="menu-list" id="menu-list"></div>
+    </div>
 
-        <span class="topTab" id="projectsBtn">企划 / Fashion Design Project</span>
-        <span id="contactBtn" class="topTab">简历 / Resume</span>
-        <span id="contactBtn" class="topTab">SHILOH</span>
-    </header>
+    <!-- ========== HOME VIEW ========== -->
+    <div id="view-home" class="view active">
+        <canvas id="gallery-canvas"></canvas>
+        <header class="home-header">
+            <a href="#home" class="logo">shiloh</a>
+            <nav id="home-nav"></nav>
+        </header>
+        <footer class="home-footer">
+            <div class="contact">Mail&nbsp;&nbsp;<a id="home-email" href="#"></a></div>
+            <div class="status"><span id="home-copyright"></span><br><span id="home-status"></span></div>
+        </footer>
+    </div>
 
-    <canvas id="galleryCanvas"></canvas>
-    <!-- 
+    <!-- ========== CATEGORY VIEW ========== -->
+    <div id="view-category" class="view">
+        <div class="cat-topbar" id="cat-topbar">
+            <div style="display:flex;align-items:baseline;">
+                <a href="#home" class="logo">SHILOH</a>
+                <span class="tagline">Curated portfolio.</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;">
+                <nav id="cat-topnav"></nav>
+                <span class="menu-btn" id="cat-menu-btn">| Menu |</span>
+            </div>
+        </div>
+        <div class="cat-hero" id="cat-hero">
+            <h1 id="cat-title"></h1>
+        </div>
+        <div class="cat-grid" id="cat-grid"></div>
+        <div class="bottom-nav" id="cat-bottomnav"></div>
+    </div>
+
+    <!-- ========== DETAIL VIEW ========== -->
+    <div id="view-detail" class="view">
+        <div class="detail-topbar" id="detail-topbar">
+            <span class="back" id="detail-back">← Back</span>
+            <div style="display:flex;align-items:center;gap:16px;">
+                <nav id="detail-topnav"></nav>
+                <span class="menu-btn" id="detail-menu-btn">| Menu |</span>
+            </div>
+        </div>
+        <div class="detail-body">
+            <div class="detail-left">
+                <img class="main-img" id="detail-main-img" src="" alt="">
+            </div>
+            <div class="detail-right">
+                <h1 id="detail-title"></h1>
+                <div class="meta" id="detail-meta"></div>
+                <div class="desc" id="detail-desc"></div>
+                <a class="visit-btn" id="detail-link" href="#" target="_blank">Visit website</a>
+            </div>
+        </div>
+        <div class="bottom-nav" id="detail-bottomnav"></div>
+    </div>
+
     <script src="config.js"></script>
-    <script src="script.js"></script> -->
-    <!-- 配置和数据更先引入 -->
-    <script src="config.js"></script>
+    <script>
+        // ============================================================
+        //  ROUTER
+        // ============================================================
+        const views = { home: document.getElementById('view-home'), category: document.getElementById('view-category'), detail: document.getElementById('view-detail') };
+        let currentView = 'home';
+        let galleryRunning = true;
 
-    <!-- 各Tab模块 -->
-    <script src="gallery.js"></script>
-    <script src="explore.js"></script>
-    <script src="projects.js"></script>
-    <script src="contact.js"></script>
-    <script src="mobile.js"></script>
-    <script src="flow.js"></script>
-    <script src="portfolio.js"></script> <!-- 新增这行 -->
-    <script src="fitting.js"></script> <!-- 新增这行 -->
-    <!-- 公共主逻辑最后引入 -->
-    <script src="common.js"></script>
+        function navigate(hash) {
+            const parts = hash.replace('#', '').split('/');
+            const route = parts[0] || 'home';
+            Object.values(views).forEach(v => v.classList.remove('active'));
+
+            if (route === 'home') {
+                views.home.classList.add('active');
+                currentView = 'home';
+                galleryRunning = true;
+            } else if (route === 'category') {
+                views.category.classList.add('active');
+                currentView = 'category';
+                galleryRunning = false;
+                renderCategory(parts[1], parts[2]);
+            } else if (route === 'detail') {
+                views.detail.classList.add('active');
+                currentView = 'detail';
+                galleryRunning = false;
+                renderDetail(parts[1], parts[2]);
+            }
+            window.scrollTo(0, 0);
+        }
+        window.addEventListener('hashchange', () => navigate(location.hash));
+
+        // ============================================================
+        //  INIT HOME
+        // ============================================================
+        function initHome() {
+            const nav = document.getElementById('home-nav');
+            nav.innerHTML = TOP_NAV.map(n => `<a href="#category/${n.category}"><span class="en">${n.en}</span><span class="zh">${n.zh}</span></a>`).join('');
+            document.getElementById('home-email').href = 'mailto:' + SITE.email;
+            document.getElementById('home-email').textContent = SITE.email;
+            document.getElementById('home-copyright').textContent = SITE.copyright;
+            document.getElementById('home-status').textContent = SITE.status;
+        }
+
+        // ============================================================
+        //  RENDER CATEGORY
+        // ============================================================
+        let currentCat = null;
+        function renderCategory(catId, filter) {
+            const cat = CATEGORIES.find(c => c.id === catId);
+            if (!cat) { location.hash = '#home'; return; }
+            currentCat = cat;
+
+            // Colors
+            const hero = document.getElementById('cat-hero');
+            hero.style.background = cat.color;
+            hero.style.color = cat.textColor;
+            document.getElementById('view-category').style.background = cat.color;
+            document.getElementById('cat-topbar').style.color = cat.textColor;
+
+            // Title (只显示英文短名)
+            document.getElementById('cat-title').textContent = cat.heroTitle || cat.en;
+
+            // Top nav
+            document.getElementById('cat-topnav').innerHTML = CATEGORIES.map(c =>
+                `<a href="#category/${c.id}" style="${c.id === catId ? 'font-weight:700;' : ''}">${c.navLabel}</a>`
+            ).join('') + `<a href="mailto:${SITE.email}">Follow</a>`;
+
+            // Grid (no tag, no links, just image + title + desc)
+            const items = CATEGORY_ITEMS[catId] || [];
+            document.getElementById('cat-grid').innerHTML = items.map(item => `
+                <div class="cat-card" onclick="location.hash='#detail/${catId}/${item.id}'">
+                    <div class="card-img-wrap"><img src="${item.image}" alt="${item.title}" loading="lazy"></div>
+                    <h3>${item.title}</h3>
+                    <p>${item.desc}</p>
+                </div>
+            `).join('');
+
+            // Bottom nav
+            renderBottomNav('cat-bottomnav', cat.navLabel);
+        }
+
+        // ============================================================
+        //  RENDER DETAIL
+        // ============================================================
+        function renderDetail(catId, itemId) {
+            const cat = CATEGORIES.find(c => c.id === catId);
+            const items = CATEGORY_ITEMS[catId] || [];
+            const item = items.find(i => i.id === itemId);
+            if (!cat || !item) { location.hash = '#home'; return; }
+
+            document.getElementById('detail-title').textContent = item.title;
+            document.getElementById('detail-meta').textContent = `Curated by ${SITE.name}  —  ${item.tag}`;
+            document.getElementById('detail-desc').textContent = item.desc;
+            document.getElementById('detail-link').href = item.link || '#';
+            document.getElementById('detail-main-img').src = item.image;
+            document.getElementById('detail-back').onclick = () => { location.hash = '#category/' + catId; };
+
+            // Top nav
+            document.getElementById('detail-topnav').innerHTML = CATEGORIES.map(c =>
+                `<a href="#category/${c.id}">${c.navLabel}</a>`
+            ).join('') + `<a href="mailto:${SITE.email}">Follow</a>`;
+
+            renderBottomNav('detail-bottomnav', cat.navLabel);
+        }
+
+        // ============================================================
+        //  BOTTOM NAV RENDERER (hover放大 + 移出后保持)
+        // ============================================================
+        function renderBottomNav(containerId, activeLabel) {
+            const el = document.getElementById(containerId);
+            el.innerHTML = `
+                <div class="nav-title">${activeLabel}</div>
+                <div class="nav-items">
+                    ${CATEGORIES.map(c => `<a href="#category/${c.id}" class="${c.navLabel === activeLabel ? 'nav-active' : ''}">${c.navLabel}</a>`).join('')}
+                    <a href="mailto:${SITE.email}">Follow</a>
+                </div>
+                <div class="copyright">${SITE.copyright} — ${SITE.status}</div>
+            `;
+            // Hover放大，移出后保持放大状态
+            const links = el.querySelectorAll('.nav-items a');
+            links.forEach(link => {
+                link.addEventListener('mouseenter', () => {
+                    links.forEach(l => l.classList.remove('nav-active'));
+                    link.classList.add('nav-active');
+                });
+            });
+        }
+
+        // ============================================================
+        //  MOBILE MENU
+        // ============================================================
+        function initMenu() {
+            const overlay = document.getElementById('menu-overlay');
+            const list = document.getElementById('menu-list');
+            list.innerHTML = CATEGORIES.map(c =>
+                `<a href="#category/${c.id}" onclick="closeMenu()">${c.navLabel}</a>`
+            ).join('') + `<a href="mailto:${SITE.email}" onclick="closeMenu()">Follow</a>`;
+
+            document.getElementById('menu-close').onclick = closeMenu;
+            document.getElementById('cat-menu-btn').onclick = openMenu;
+            document.getElementById('detail-menu-btn').onclick = openMenu;
+        }
+        function openMenu() {
+            document.getElementById('menu-overlay').classList.add('open');
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.add('menu-open-state'));
+        }
+        function closeMenu() {
+            document.getElementById('menu-overlay').classList.remove('open');
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('menu-open-state'));
+        }
+
+        // ============================================================
+        //  MOBILE SCROLL: hide topbar
+        // ============================================================
+        let lastScrollY = 0;
+        window.addEventListener('scroll', () => {
+            if (currentView === 'home') return;
+            const y = window.scrollY;
+            const topbars = document.querySelectorAll('.cat-topbar, .detail-topbar');
+            topbars.forEach(bar => {
+                if (y > lastScrollY && y > 80) bar.classList.add('hidden');
+                else bar.classList.remove('hidden');
+            });
+            lastScrollY = y;
+        });
+
+        // ============================================================
+        //  MOSAIC GALLERY ENGINE (Home)
+        // ============================================================
+        const canvas = document.getElementById('gallery-canvas');
+        const ctx = canvas.getContext('2d');
+        let W, H, dpr, offsetX = 0, offsetY = 0, velX = 0, velY = 0;
+        let isDragging = false, lastMX = 0, lastMY = 0, currentWarp = 0;
+        let galleryImages = [];
+
+        function resizeCanvas() {
+            dpr = window.devicePixelRatio || 1;
+            W = window.innerWidth; H = window.innerHeight;
+            canvas.width = W * dpr; canvas.height = H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function loadGalleryImages() {
+            GALLERY_IMAGES.forEach(src => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => { img._mc = {}; };
+                img.src = src;
+                galleryImages.push(img);
+            });
+        }
+
+        function getMosaic(img, level) {
+            if (level <= 0) return img;
+            if (img._mc && img._mc[level]) return img._mc[level];
+            const size = GALLERY_CONFIG.imageSize;
+            const small = Math.max(2, Math.floor(size / (level * 2.5)));
+            const oc = document.createElement('canvas'); oc.width = size; oc.height = size;
+            const ox = oc.getContext('2d');
+            ox.imageSmoothingEnabled = false;
+            ox.drawImage(img, 0, 0, small, small);
+            ox.drawImage(oc, 0, 0, small, small, 0, 0, size, size);
+            if (!img._mc) img._mc = {};
+            img._mc[level] = oc;
+            return oc;
+        }
+
+        function renderGallery() {
+            if (!galleryRunning) return;
+            ctx.clearRect(0, 0, W, H);
+            const C = GALLERY_CONFIG;
+            const cell = C.cellSize, imgS = C.imageSize, pad = (cell - imgS) / 2;
+            const sc = Math.floor(-offsetX / cell) - 2, ec = Math.ceil((W - offsetX) / cell) + 2;
+            const sr = Math.floor(-offsetY / cell) - 2, er = Math.ceil((H - offsetY) / cell) + 2;
+            const cx = W / 2, cy = H / 2, maxD = Math.sqrt(cx * cx + cy * cy);
+
+            for (let r = sr; r <= er; r++) {
+                for (let c = sc; c <= ec; c++) {
+                    if (((r + c) % 2 + 2) % 2 !== 0) continue;
+                    let x = c * cell + offsetX + pad, y = r * cell + offsetY + pad;
+                    if (x + imgS < -100 || x > W + 100 || y + imgS < -100 || y > H + 100) continue;
+
+                    // Warp
+                    let scale = 1;
+                    if (currentWarp > 0.001) {
+                        const nx = (x + imgS / 2 - cx) / cx, ny = (y + imgS / 2 - cy) / cy;
+                        const d = Math.sqrt(nx * nx + ny * ny);
+                        const curve = d * d * currentWarp * C.warpStrength;
+                        x = (x + imgS / 2) - nx * curve * cx * 0.3 - imgS * (1 - curve * 0.4) / 2;
+                        y = (y + imgS / 2) - ny * curve * cy * 0.3 - imgS * (1 - curve * 0.4) / 2;
+                        scale = Math.max(0.3, 1 - curve * 0.4);
+                    }
+                    const ds = imgS * scale;
+                    const px = x + ds / 2, py = y + ds / 2;
+                    const dist = Math.sqrt((px - cx) ** 2 + (py - cy) ** 2) / maxD;
+
+                    if (dist >= C.fadeOutRadius) continue;
+                    const alpha = dist <= C.clearRadius ? 1 : 1 - Math.pow((dist - C.clearRadius) / (C.fadeOutRadius - C.clearRadius), 1.5);
+                    if (alpha <= 0) continue;
+                    let level = 0;
+                    if (dist > C.mosaicStartRadius) level = Math.round(((dist - C.mosaicStartRadius) / (C.fadeOutRadius - C.mosaicStartRadius)) * C.mosaicLevels);
+
+                    const img = galleryImages[((Math.abs(r * 7 + c * 13)) % galleryImages.length)];
+                    if (!img || !img.complete || !img.naturalWidth) continue;
+
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    const rad = 8 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(x + rad, y); ctx.lineTo(x + ds - rad, y); ctx.quadraticCurveTo(x + ds, y, x + ds, y + rad);
+                    ctx.lineTo(x + ds, y + ds - rad); ctx.quadraticCurveTo(x + ds, y + ds, x + ds - rad, y + ds);
+                    ctx.lineTo(x + rad, y + ds); ctx.quadraticCurveTo(x, y + ds, x, y + ds - rad);
+                    ctx.lineTo(x, y + rad); ctx.quadraticCurveTo(x, y, x + rad, y);
+                    ctx.closePath(); ctx.clip();
+                    ctx.imageSmoothingEnabled = level <= 0;
+                    ctx.drawImage(level <= 0 ? img : getMosaic(img, level), x, y, ds, ds);
+                    ctx.restore();
+                }
+            }
+        }
+
+        function galleryLoop() {
+            if (galleryRunning) {
+                if (!isDragging) {
+                    offsetX += GALLERY_CONFIG.autoSpeedX + velX;
+                    offsetY += GALLERY_CONFIG.autoSpeedY + velY;
+                    velX *= GALLERY_CONFIG.friction; velY *= GALLERY_CONFIG.friction;
+                    if (Math.abs(velX) < 0.01) velX = 0;
+                    if (Math.abs(velY) < 0.01) velY = 0;
+                }
+                const tw = isDragging ? 1 : 0;
+                currentWarp += (tw - currentWarp) * GALLERY_CONFIG.warpSpeed;
+                renderGallery();
+            }
+            requestAnimationFrame(galleryLoop);
+        }
+
+        // Gallery drag
+        canvas.addEventListener('mousedown', e => { isDragging = true; lastMX = e.clientX; lastMY = e.clientY; velX = velY = 0; views.home.classList.add('dragging'); });
+        window.addEventListener('mousemove', e => { if (!isDragging || currentView !== 'home') return; const dx = e.clientX - lastMX, dy = e.clientY - lastMY; offsetX += dx; offsetY += dy; velX = dx * .3; velY = dy * .3; lastMX = e.clientX; lastMY = e.clientY; });
+        window.addEventListener('mouseup', () => { isDragging = false; views.home.classList.remove('dragging'); });
+        canvas.addEventListener('touchstart', e => { isDragging = true; lastMX = e.touches[0].clientX; lastMY = e.touches[0].clientY; velX = velY = 0; }, { passive: true });
+        window.addEventListener('touchmove', e => { if (!isDragging || currentView !== 'home') return; const dx = e.touches[0].clientX - lastMX, dy = e.touches[0].clientY - lastMY; offsetX += dx; offsetY += dy; velX = dx * .3; velY = dy * .3; lastMX = e.touches[0].clientX; lastMY = e.touches[0].clientY; }, { passive: true });
+        window.addEventListener('touchend', () => { isDragging = false; });
+
+        // ============================================================
+        //  BOOT
+        // ============================================================
+        initHome();
+        initMenu();
+        loadGalleryImages();
+        galleryLoop();
+        navigate(location.hash || '#home');
+    </script>
 </body>
 
 </html>
