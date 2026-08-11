@@ -13,47 +13,39 @@ const SITE = {
 
 // ===== 首页马赛克画廊配置 =====
 const GALLERY_CONFIG = {
-    cellSize: 195,
-    imageSize: 178,
-    gap: 25,
-    autoSpeedX: -0.7,
-    autoSpeedY: -0.64,
-    friction: 0.95,
-    dragSensitivity: 1,
-    mosaicLevels: 100,
-    clearRadius: 0.40,
-    mosaicStartRadius: 0.52,
-    fadeOutRadius: 0.95,
-    warpStrength: 0.35,
-    warpSpeed: 0.06,
+    // —— 网格与图片尺寸 ——
+    cellSize: 195,        // 每个格子的边长（像素），值越大格子越稀疏，值越小格子越密集
+    imageSize: 178,       // 格子里图片的显示尺寸（像素），必须 ≤ cellSize，留出的空间就是格子之间的间距
+    gap: 25,              // 图片之间的间距（像素），值越大图片离得越远，值越小越紧凑
+
+    // —— 自动漂移速度 ——
+    // 负数表示往左上角移动，正数表示往右下角移动；绝对值越大速度越快
+    autoSpeedX: -0.7,     // 水平方向速度（每帧移动的像素），负值 = 向左飘
+    autoSpeedY: -0.64,    // 垂直方向速度（每帧移动的像素），负值 = 向上飘
+
+    // —— 拖拽手感 ——
+    friction: 0.95,       // 松手后的「惯性滑行」衰减系数（0~1），越接近1滑得越远，越小停得越快
+    dragSensitivity: 1,   // 鼠标拖拽的灵敏度倍率，>1 拖得更快，<1 拖得更慢
+
+    // —— 马赛克清晰度控制 ——
+    // 以屏幕中心为原点，距离越远越模糊（马赛克）
+    mosaicLevels: 100,    // 马赛克的最大模糊等级，值越大最糊的地方越模糊；值越小整体越清晰
+    clearRadius: 0.40,    // 中心「清晰区」的半径比例（0~1），值越大 → 中间清晰的图片越多
+    mosaicStartRadius: 0.52, // 从哪个半径开始「出现」马赛克（0~1），值越大 → 清晰范围越大，马赛克越晚出现
+    fadeOutRadius: 0.95,  // 图片完全消失（透明）的半径比例（0~1），值越大 → 边缘的图片消失得越晚，能看到更多图片
+
+    // —— 拖拽时 3D 凹陷效果 ——
+    warpStrength: 0.35,   // 凹陷的「深度」，值越大边缘收缩越明显（像被吸进屏幕）；0 = 关闭凹陷
+    warpSpeed: 0.06,      // 凹陷效果的过渡速度，值越大变形跟手越快，值越小越柔和缓慢
 };
 
 // ===== 首页画廊图片（数量不限，自动循环） =====
 const GALLERY_IMAGES = [
-    'https://picsum.photos/seed/art0/400/400',
-    'https://picsum.photos/seed/art1/400/400',
-    'https://picsum.photos/seed/art2/400/400',
-    'https://picsum.photos/seed/art3/400/400',
-    'https://picsum.photos/seed/art4/400/400',
-    'https://picsum.photos/seed/art5/400/400',
-    'https://picsum.photos/seed/art6/400/400',
-    'https://picsum.photos/seed/art7/400/400',
-    'https://picsum.photos/seed/art8/400/400',
-    'https://picsum.photos/seed/art9/400/400',
-    'https://picsum.photos/seed/art10/400/400',
-    'https://picsum.photos/seed/art11/400/400',
-    'https://picsum.photos/seed/art12/400/400',
-    'https://picsum.photos/seed/art13/400/400',
-    'https://picsum.photos/seed/art14/400/400',
-    'https://picsum.photos/seed/art15/400/400',
-    'https://picsum.photos/seed/art16/400/400',
-    'https://picsum.photos/seed/art17/400/400',
-    'https://picsum.photos/seed/art18/400/400',
-    'https://picsum.photos/seed/art19/400/400',
-    'https://picsum.photos/seed/art20/400/400',
-    'https://picsum.photos/seed/art21/400/400',
-    'https://picsum.photos/seed/art22/400/400',
-    'https://picsum.photos/seed/art23/400/400',
+    './demoimg.jpg',
+    './demoimg2.jpg',
+    './demoimg3.jpg',
+    './demoimg3.jpg',
+    './demoimg3.jpg',
 ];
 
 // ===== 分类配置 =====
@@ -65,9 +57,8 @@ const CATEGORIES = [
         zh: '时尚作品集',
         navLabel: 'Design Project/时尚作品集', // 底部大导航显示的文字
         heroTitle: 'Design Project',
-        color: '#c0392b',        // 红色
-        textColor: '#fff',
-        subFilters: ['All', 'Editorial', 'Exhibitions', 'Paintings', 'Photography', 'Music'],
+        color: '#c0392b',         // 红色
+        textColor: '#fff',        //文字颜色
     },
     {
         id: 'portfolio',
@@ -76,8 +67,7 @@ const CATEGORIES = [
         navLabel: 'Portfolio/设计企划', // 底部大导航显示的文字
         heroTitle: 'Portfolio',
         color: '#f1c40f',        // 黄色
-        textColor: '#111',
-        subFilters: ['All', 'Editorial', 'Activism', 'Fashion', 'Illustration'],
+        textColor: '#111',     //文字颜色
     },
     {
         id: 'illustration',
@@ -87,7 +77,6 @@ const CATEGORIES = [
         heroTitle: 'Illustration',
         color: '#27ae60',        // 绿色
         textColor: '#fff',
-        subFilters: ['All', 'Fashion', 'Beauty', 'Culture'],
     },
     {
         id: 'resume',
@@ -97,7 +86,6 @@ const CATEGORIES = [
         heroTitle: 'Resume',
         color: '#e67e22',        // 橙色
         textColor: '#fff',
-        subFilters: ['All', 'Experience', 'Education', 'Awards'],
     },
     {
         id: 'stylist',
@@ -107,7 +95,6 @@ const CATEGORIES = [
         heroTitle: 'Stylist',
         color: '#e84393',        // 粉色
         textColor: '#fff',
-        subFilters: ['All', 'Editorial', 'Commercial', 'Personal'],
     },
 ];
 
@@ -115,57 +102,29 @@ const CATEGORIES = [
 // 每个分类放占位数据，替换成你自己的内容即可
 const CATEGORY_ITEMS = {
     'design-project': [
-        { id: 'dp1', tag: 'Editorial', title: 'Placeholder Title 0112312', desc: 'Brief description of this project. Replace with your own content.', image: './demoimg.jpg', link: '#', },
-        { id: 'dp2', tag: 'Exhibitions', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: './demoimg.jpg', link: '#' },
+        { id: 'dp1', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
+        { id: 'dp2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
+        { id: 'dp2', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
     ],
     'portfolio': [
-        { id: 'pf1', tag: 'Editorial', title: 'Placeholder Title 01', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf1/600/400', link: '#', images: ['https://picsum.photos/seed/pf1a/800/600', 'https://picsum.photos/seed/pf1b/800/600'] },
-        { id: 'pf2', tag: 'Activism', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf2/600/400', link: '#', images: ['https://picsum.photos/seed/pf2a/800/600', 'https://picsum.photos/seed/pf2b/800/600'] },
-        { id: 'pf3', tag: 'Fashion', title: 'Placeholder Title 03', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf3/600/400', link: '#', images: ['https://picsum.photos/seed/pf3a/800/600', 'https://picsum.photos/seed/pf3b/800/600'] },
-        { id: 'pf4', tag: 'Illustration', title: 'Placeholder Title 04', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf4/600/400', link: '#', images: ['https://picsum.photos/seed/pf4a/800/600', 'https://picsum.photos/seed/pf4b/800/600'] },
-        { id: 'pf5', tag: 'Editorial', title: 'Placeholder Title 05', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf5/600/400', link: '#', images: ['https://picsum.photos/seed/pf5a/800/600', 'https://picsum.photos/seed/pf5b/800/600'] },
-        { id: 'pf6', tag: 'Activism', title: 'Placeholder Title 06', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf6/600/400', link: '#', images: ['https://picsum.photos/seed/pf6a/800/600', 'https://picsum.photos/seed/pf6b/800/600'] },
-        { id: 'pf7', tag: 'Editorial', title: 'Placeholder Title 01', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf1/600/400', link: '#', images: ['https://picsum.photos/seed/pf1a/800/600', 'https://picsum.photos/seed/pf1b/800/600'] },
-        { id: 'pf8', tag: 'Activism', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf2/600/400', link: '#', images: ['https://picsum.photos/seed/pf2a/800/600', 'https://picsum.photos/seed/pf2b/800/600'] },
-        { id: 'pf9', tag: 'Fashion', title: 'Placeholder Title 03', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf3/600/400', link: '#', images: ['https://picsum.photos/seed/pf3a/800/600', 'https://picsum.photos/seed/pf3b/800/600'] },
-        { id: 'pf10', tag: 'Illustration', title: 'Placeholder Title 04', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf4/600/400', link: '#', images: ['https://picsum.photos/seed/pf4a/800/600', 'https://picsum.photos/seed/pf4b/800/600'] },
-        { id: 'pf11', tag: 'Editorial', title: 'Placeholder Title 05', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf5/600/400', link: '#', images: ['https://picsum.photos/seed/pf5a/800/600', 'https://picsum.photos/seed/pf5b/800/600'] },
-        { id: 'pf12', tag: 'Activism', title: 'Placeholder Title 06', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf6/600/400', link: '#', images: ['https://picsum.photos/seed/pf6a/800/600', 'https://picsum.photos/seed/pf6b/800/600'] },
-        { id: 'pf13', tag: 'Editorial', title: 'Placeholder Title 01', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf1/600/400', link: '#', images: ['https://picsum.photos/seed/pf1a/800/600', 'https://picsum.photos/seed/pf1b/800/600'] },
-        { id: 'pf14', tag: 'Activism', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf2/600/400', link: '#', images: ['https://picsum.photos/seed/pf2a/800/600', 'https://picsum.photos/seed/pf2b/800/600'] },
-        { id: 'pf15', tag: 'Fashion', title: 'Placeholder Title 03', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf3/600/400', link: '#', images: ['https://picsum.photos/seed/pf3a/800/600', 'https://picsum.photos/seed/pf3b/800/600'] },
-        { id: 'pf16', tag: 'Illustration', title: 'Placeholder Title 04', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf4/600/400', link: '#', images: ['https://picsum.photos/seed/pf4a/800/600', 'https://picsum.photos/seed/pf4b/800/600'] },
-        { id: 'pf17', tag: 'Editorial', title: 'Placeholder Title 05', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf5/600/400', link: '#', images: ['https://picsum.photos/seed/pf5a/800/600', 'https://picsum.photos/seed/pf5b/800/600'] },
-        { id: 'pf18', tag: 'Activism', title: 'Placeholder Title 06', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/pf6/600/400', link: '#', images: ['https://picsum.photos/seed/pf6a/800/600', 'https://picsum.photos/seed/pf6b/800/600'] },
+        { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
+        { id: '2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
+        { id: '3', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
     ],
     'illustration': [
-        { id: 'il1', tag: 'Fashion', title: 'Placeholder Title 01', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il1/600/400', link: '#', images: ['https://picsum.photos/seed/il1a/800/600', 'https://picsum.photos/seed/il1b/800/600'] },
-        { id: 'il2', tag: 'Beauty', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il2/600/400', link: '#', images: ['https://picsum.photos/seed/il2a/800/600', 'https://picsum.photos/seed/il2b/800/600'] },
-        { id: 'il3', tag: 'Culture', title: 'Placeholder Title 03', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il3/600/400', link: '#', images: ['https://picsum.photos/seed/il3a/800/600', 'https://picsum.photos/seed/il3b/800/600'] },
-        { id: 'il4', tag: 'Fashion', title: 'Placeholder Title 04', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il4/600/400', link: '#', images: ['https://picsum.photos/seed/il4a/800/600', 'https://picsum.photos/seed/il4b/800/600'] },
-        { id: 'il5', tag: 'Fashion', title: 'Placeholder Title 01', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il1/600/400', link: '#', images: ['https://picsum.photos/seed/il1a/800/600', 'https://picsum.photos/seed/il1b/800/600'] },
-        { id: 'il6', tag: 'Beauty', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il2/600/400', link: '#', images: ['https://picsum.photos/seed/il2a/800/600', 'https://picsum.photos/seed/il2b/800/600'] },
-        { id: 'il7', tag: 'Culture', title: 'Placeholder Title 03', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il3/600/400', link: '#', images: ['https://picsum.photos/seed/il3a/800/600', 'https://picsum.photos/seed/il3b/800/600'] },
-        { id: 'il8', tag: 'Fashion', title: 'Placeholder Title 04', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il4/600/400', link: '#', images: ['https://picsum.photos/seed/il4a/800/600', 'https://picsum.photos/seed/il4b/800/600'] },
-        { id: 'il9', tag: 'Fashion', title: 'Placeholder Title 01', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il1/600/400', link: '#', images: ['https://picsum.photos/seed/il1a/800/600', 'https://picsum.photos/seed/il1b/800/600'] },
-        { id: 'il10', tag: 'Beauty', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il2/600/400', link: '#', images: ['https://picsum.photos/seed/il2a/800/600', 'https://picsum.photos/seed/il2b/800/600'] },
-        { id: 'il11', tag: 'Culture', title: 'Placeholder Title 03', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il3/600/400', link: '#', images: ['https://picsum.photos/seed/il3a/800/600', 'https://picsum.photos/seed/il3b/800/600'] },
-        { id: 'il12', tag: 'Fashion', title: 'Placeholder Title 04', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il4/600/400', link: '#', images: ['https://picsum.photos/seed/il4a/800/600', 'https://picsum.photos/seed/il4b/800/600'] },
-        { id: 'il13', tag: 'Fashion', title: 'Placeholder Title 01', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il1/600/400', link: '#', images: ['https://picsum.photos/seed/il1a/800/600', 'https://picsum.photos/seed/il1b/800/600'] },
-        { id: 'il14', tag: 'Beauty', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il2/600/400', link: '#', images: ['https://picsum.photos/seed/il2a/800/600', 'https://picsum.photos/seed/il2b/800/600'] },
-        { id: 'il15', tag: 'Culture', title: 'Placeholder Title 03', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il3/600/400', link: '#', images: ['https://picsum.photos/seed/il3a/800/600', 'https://picsum.photos/seed/il3b/800/600'] },
-        { id: 'il16', tag: 'Fashion', title: 'Placeholder Title 04', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/il4/600/400', link: '#', images: ['https://picsum.photos/seed/il4a/800/600', 'https://picsum.photos/seed/il4b/800/600'] },
+        { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
+        { id: '2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
+        { id: '3', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
     ],
     'resume': [
-        { id: 'rs1', tag: 'Experience', title: 'Placeholder Title 01', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/rs1/600/400', link: '#', images: ['https://picsum.photos/seed/rs1a/800/600', 'https://picsum.photos/seed/rs1b/800/600'] },
-        { id: 'rs2', tag: 'Education', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/rs2/600/400', link: '#', images: ['https://picsum.photos/seed/rs2a/800/600', 'https://picsum.photos/seed/rs2b/800/600'] },
-        { id: 'rs3', tag: 'Awards', title: 'Placeholder Title 03', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/rs3/600/400', link: '#', images: ['https://picsum.photos/seed/rs3a/800/600', 'https://picsum.photos/seed/rs3b/800/600'] },
+        { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
+        { id: '2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
+        { id: '3', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
     ],
     'stylist': [
-        { id: 'st1', tag: 'Editorial', title: 'Placeholder Title 01', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/st1/600/400', link: '#', images: ['https://picsum.photos/seed/st1a/800/600', 'https://picsum.photos/seed/st1b/800/600'] },
-        { id: 'st2', tag: 'Commercial', title: 'Placeholder Title 02', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/st2/600/400', link: '#', images: ['https://picsum.photos/seed/st2a/800/600', 'https://picsum.photos/seed/st2b/800/600'] },
-        { id: 'st3', tag: 'Personal', title: 'Placeholder Title 03', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/st3/600/400', link: '#', images: ['https://picsum.photos/seed/st3a/800/600', 'https://picsum.photos/seed/st3b/800/600'] },
-        { id: 'st4', tag: 'Editorial', title: 'Placeholder Title 04', desc: 'Brief description of this project. Replace with your own content.', image: 'https://picsum.photos/seed/st4/600/400', link: '#', images: ['https://picsum.photos/seed/st4a/800/600', 'https://picsum.photos/seed/st4b/800/600'] },
+        { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
+        { id: '2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
+        { id: '3', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
     ],
 };
 
