@@ -977,9 +977,270 @@ const CATEGORY_ITEMS = {
         { id: '3', title: 'Placeholder Title1', desc: 'Design Project 3', image: './demoimg.jpg', link: '#', },
     ],
     'illustration': [
-        { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
-        { id: '2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
-        { id: '3', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
+        {
+            "id": "1",
+            "title": "Illustration 1",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-001.webp",
+            "link": "#"
+        },
+        {
+            "id": "2",
+            "title": "Illustration 2",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-002.webp",
+            "link": "#"
+        },
+        {
+            "id": "3",
+            "title": "Illustration 3",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-003.webp",
+            "link": "#"
+        },
+        {
+            "id": "4",
+            "title": "Illustration 4",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-004.webp",
+            "link": "#"
+        },
+        {
+            "id": "5",
+            "title": "Illustration 5",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-005.webp",
+            "link": "#"
+        },
+        {
+            "id": "6",
+            "title": "Illustration 6",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-006.webp",
+            "link": "#"
+        },
+        {
+            "id": "7",
+            "title": "Illustration 7",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-007.webp",
+            "link": "#"
+        },
+        {
+            "id": "8",
+            "title": "Illustration 8",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-008.webp",
+            "link": "#"
+        },
+        {
+            "id": "9",
+            "title": "Illustration 9",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-009.webp",
+            "link": "#"
+        },
+        {
+            "id": "10",
+            "title": "Illustration 10",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-010.webp",
+            "link": "#"
+        },
+        {
+            "id": "11",
+            "title": "Illustration 11",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-011.webp",
+            "link": "#"
+        },
+        {
+            "id": "12",
+            "title": "Illustration 12",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-012.webp",
+            "link": "#"
+        },
+        {
+            "id": "13",
+            "title": "Illustration 13",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-013.webp",
+            "link": "#"
+        },
+        {
+            "id": "14",
+            "title": "Illustration 14",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-014.webp",
+            "link": "#"
+        },
+        {
+            "id": "15",
+            "title": "Illustration 15",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-015.webp",
+            "link": "#"
+        },
+        {
+            "id": "16",
+            "title": "Illustration 16",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-016.webp",
+            "link": "#"
+        },
+        {
+            "id": "17",
+            "title": "Illustration 17",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-017.webp",
+            "link": "#"
+        },
+        {
+            "id": "18",
+            "title": "Illustration 18",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-018.webp",
+            "link": "#"
+        },
+        {
+            "id": "19",
+            "title": "Illustration 19",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-019.webp",
+            "link": "#"
+        },
+        {
+            "id": "20",
+            "title": "Illustration 20",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-020.webp",
+            "link": "#"
+        },
+        {
+            "id": "21",
+            "title": "Illustration 21",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-021.webp",
+            "link": "#"
+        },
+        {
+            "id": "22",
+            "title": "Illustration 22",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-022.webp",
+            "link": "#"
+        },
+        {
+            "id": "23",
+            "title": "Illustration 23",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-023.webp",
+            "link": "#"
+        },
+        {
+            "id": "24",
+            "title": "Illustration 24",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-024.webp",
+            "link": "#"
+        },
+        {
+            "id": "25",
+            "title": "Illustration 25",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-025.webp",
+            "link": "#"
+        },
+        {
+            "id": "26",
+            "title": "Illustration 26",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-026.webp",
+            "link": "#"
+        },
+        {
+            "id": "27",
+            "title": "Illustration 27",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-027.webp",
+            "link": "#"
+        },
+        {
+            "id": "28",
+            "title": "Illustration 28",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-028.webp",
+            "link": "#"
+        },
+        {
+            "id": "29",
+            "title": "Illustration 29",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-029.webp",
+            "link": "#"
+        },
+        {
+            "id": "30",
+            "title": "Illustration 30",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-030.webp",
+            "link": "#"
+        },
+        {
+            "id": "31",
+            "title": "Illustration 31",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-031.webp",
+            "link": "#"
+        },
+        {
+            "id": "32",
+            "title": "Illustration 32",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-032.webp",
+            "link": "#"
+        },
+        {
+            "id": "33",
+            "title": "Illustration 33",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-033.webp",
+            "link": "#"
+        }
     ],
 };
 
