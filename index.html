@@ -825,10 +825,12 @@
         <div class="archive-toolbar">
             <div class="archive-filters" role="group" aria-label="项目筛选">
                 <button type="button" data-filter="all" aria-pressed="true">All <sup></sup></button>
-                <button type="button" data-filter="fashion" aria-pressed="false">Fashion Projects <sup></sup></button>
+                <button type="button" data-filter="project-1" aria-pressed="false">Project 1 <sup></sup></button>
+                <button type="button" data-filter="project-2" aria-pressed="false">Project 2 <sup></sup></button>
             </div>
         </div>
         <h1 class="archive-heading" id="archive-title">Design Project</h1>
+        <p id="archive-empty" hidden style="margin: 16px">暂无作品</p>
         <div class="archive-viewport"><div class="archive-results" id="archive-results" data-mode="board"></div></div>
         <div class="archive-modes" role="group" aria-label="浏览模式">
             <button type="button" data-mode="board" aria-pressed="true">Board</button>
@@ -1073,17 +1075,23 @@
         }
 
         function renderArchive(routeFilter) {
-            if (routeFilter === 'fashion' || routeFilter === 'all') archiveFilter = routeFilter;
+            if (routeFilter === 'fashion') routeFilter = 'project-1';
+            if (archiveFilters.some(button => button.dataset.filter === routeFilter)) archiveFilter = routeFilter;
             const items = CATEGORY_ITEMS['design-project'] || [];
-            const fashion = items.filter(item => item.tag?.toLowerCase() === 'fashion');
+            const projects = {
+                all: items,
+                'project-1': items.filter(item => item.project !== 2),
+                'project-2': items.filter(item => item.project === 2)
+            };
+            const selected = projects[archiveFilter];
+            document.getElementById('archive-empty').hidden = selected.length > 0;
             for (const button of archiveFilters) {
-                const all = button.dataset.filter === 'all';
                 button.setAttribute('aria-pressed', String(archiveFilter === button.dataset.filter));
-                button.querySelector('sup').textContent = '(' + (all ? items.length : fashion.length) + ')';
+                button.querySelector('sup').textContent = '(' + projects[button.dataset.filter].length + ')';
             }
             const mode = archiveResults.dataset.mode;
             const stack = mode === 'stack';
-            const cards = (archiveFilter === 'all' ? items : fashion).flatMap(item => {
+            const cards = selected.flatMap(item => {
                 const sources = mode === 'board'
                     ? [...new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])])].filter(Boolean)
                     : [item.image];
