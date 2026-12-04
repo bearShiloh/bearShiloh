@@ -759,6 +759,16 @@
         }
         @media (max-width: 640px) { .illustration-tv .cat-grid.illustration-motion { width: 94%; } }
     </style>
+    <style>
+        .illustration-motion .cat-card .card-img-wrap { overflow: visible; }
+        .illustration-motion .cat-card .card-img-wrap img {
+            transform: translate3d(var(--image-x, 0px), var(--image-y, 0px), 0) scale(var(--image-zoom, 2));
+            cursor: grab;
+            touch-action: none;
+        }
+        .illustration-motion .cat-card.is-image-active { z-index: 4; }
+        .illustration-motion .cat-card.is-image-dragging img { cursor: grabbing; }
+    </style>
 </head>
 
 <body>
@@ -805,7 +815,7 @@
             <div class="illustration-tv__stickers">
                 <button class="illustration-tv__help" type="button" popovertarget="illustration-tv-instructions" aria-label="插画浏览帮助">?</button>
                 <p class="illustration-tv__badge">ILLUSTRATION</p>
-                <div class="illustration-tv__instructions" id="illustration-tv-instructions" popover>拖动、滚动或按 ← / → 换台。点击中央图片查看作品。</div>
+                <div class="illustration-tv__instructions" id="illustration-tv-instructions" popover>悬停图片后滚动缩放，按住图片拖动。拖动画面空白处或按 ← / → 换台。</div>
             </div>
         </div>
         <div class="bottom-nav" id="cat-bottomnav"></div>
@@ -1406,8 +1416,39 @@
         let illustrationDrag;
         let illustrationMoved = false;
         let lastIllustrationWheel = 0;
+        const illustrationImageViews = new WeakMap();
+
+        function getIllustrationImageView(image) {
+            if (!illustrationImageViews.has(image)) illustrationImageViews.set(image, { x: 0, y: 0, zoom: 2 });
+            return illustrationImageViews.get(image);
+        }
+
+        function applyIllustrationImageView(image, view) {
+            image.style.setProperty('--image-x', view.x + 'px');
+            image.style.setProperty('--image-y', view.y + 'px');
+            image.style.setProperty('--image-zoom', view.zoom);
+        }
+
+        function zoomIllustrationImage(image, event) {
+            const view = getIllustrationImageView(image);
+            const rect = image.getBoundingClientRect();
+            const scale = rect.width / (image.offsetWidth * view.zoom) || 1;
+            const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? illustrationGrid.clientHeight : 1;
+            const zoom = Math.min(8, Math.max(.25, view.zoom * Math.exp(-event.deltaY * factor * .002)));
+            const ratio = zoom / view.zoom;
+            view.x += (event.clientX - rect.left - rect.width / 2) * (1 - ratio) / scale;
+            view.y += (event.clientY - rect.top - rect.height / 2) * (1 - ratio) / scale;
+            view.zoom = zoom;
+            applyIllustrationImageView(image, view);
+            const card = image.closest('.cat-card');
+            illustrationGrid.querySelector('.is-image-active')?.classList.remove('is-image-active');
+            card.classList.add('is-image-active');
+        }
+
+
 
         function showIllustrationChannel(step = 0) {
+            illustrationGrid.querySelector('.is-image-active')?.classList.remove('is-image-active');
             const cards = [...illustrationGrid.children];
             if (!cards.length) return;
             illustrationChannel = (illustrationChannel + step + cards.length) % cards.length;
@@ -1421,21 +1462,42 @@
         illustrationGrid.addEventListener('pointerdown', event => {
             if (!illustrationGrid.classList.contains('illustration-motion') || !event.isPrimary || event.button !== 0) return;
             illustrationMoved = false;
-            illustrationDrag = { id: event.pointerId, x: event.clientX };
+            const image = event.target.closest('img');
+            illustrationDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, image };
+            if (image) {
+                const view = getIllustrationImageView(image);
+                const scale = image.getBoundingClientRect().width / (image.offsetWidth * view.zoom) || 1;
+                Object.assign(illustrationDrag, { view, scale, fromX: view.x, fromY: view.y });
+            }
         });
         window.addEventListener('pointermove', event => {
             if (illustrationDrag?.id !== event.pointerId) return;
             const dx = event.clientX - illustrationDrag.x;
-            if (Math.abs(dx) < 6 && !illustrationMoved) return;
+            const dy = event.clientY - illustrationDrag.y;
+            if ((illustrationDrag.image ? Math.hypot(dx, dy) : Math.abs(dx)) < 6 && !illustrationMoved) return;
             if (!illustrationMoved) illustrationGrid.setPointerCapture(event.pointerId);
             illustrationMoved = true;
+            if (illustrationDrag.image) {
+                const { image, view, scale, fromX, fromY } = illustrationDrag;
+                illustrationGrid.querySelector('.is-image-active')?.classList.remove('is-image-active');
+                image.closest('.cat-card').classList.add('is-image-active', 'is-image-dragging');
+                view.x = fromX + dx / scale;
+                view.y = fromY + dy / scale;
+                applyIllustrationImageView(image, view);
+                return;
+            }
             illustrationGrid.classList.add('is-tuning');
             illustrationGrid.style.setProperty('--tune-drag', Math.max(-160, Math.min(160, dx)) + 'px');
         });
         function finishIllustrationDrag(event) {
             if (illustrationDrag?.id !== event.pointerId) return;
-            const distance = event.clientX - illustrationDrag.x;
+            const { image, x } = illustrationDrag;
+            const distance = event.clientX - x;
             illustrationDrag = undefined;
+            if (image) {
+                image.closest('.cat-card').classList.remove('is-image-dragging');
+                return;
+            }
             illustrationGrid.classList.remove('is-tuning');
             illustrationGrid.style.removeProperty('--tune-drag');
             if (event.type === 'pointerup' && Math.abs(distance) > 38) showIllustrationChannel(distance < 0 ? 1 : -1);
@@ -1455,7 +1517,14 @@
             illustrationMoved = false;
         }, true);
         illustrationGrid.addEventListener('wheel', event => {
-            if (!illustrationGrid.classList.contains('illustration-motion') || event.ctrlKey) return;
+            if (!illustrationGrid.classList.contains('illustration-motion')) return;
+            const image = event.target.closest('img');
+            if (image && event.deltaY) {
+                event.preventDefault();
+                zoomIllustrationImage(image, event);
+                return;
+            }
+            if (event.ctrlKey) return;
             const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
             if (Math.abs(delta) < 8) return;
             event.preventDefault();
@@ -1498,7 +1567,7 @@
             // Grid (no tag, no links, just image + title + desc)
             const items = CATEGORY_ITEMS[catId] || [];
             document.getElementById('cat-grid').innerHTML = items.map(item => `
-                <div class="cat-card" onclick="location.hash='#detail/${catId}/${item.id}'">
+                <div class="cat-card"${catId === 'illustration' ? '' : ` onclick="location.hash='#detail/${catId}/${item.id}'"`}>
                     <div class="card-img-wrap"><img src="${item.image}" alt="${item.title}" loading="lazy"></div>
                     ${catId === 'illustration' ? '' : catId === 'portfolio'
                         ? `<h3 class="portfolio-card-title">${item.desc}</h3>`
