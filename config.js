@@ -1290,6 +1290,14 @@ const CATEGORY_ITEMS = {
     ],
     'illustration': [
         {
+            "id": "37",
+            "title": "第一张",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-037.webp",
+            "link": "#"
+        },
+        {
             "id": "1",
             "title": "Illustration 1",
             "tag": "Illustration",
@@ -1575,14 +1583,6 @@ const CATEGORY_ITEMS = {
             "tag": "Illustration",
             "desc": "",
             "image": "./images/illustration/illustration-036.webp",
-            "link": "#"
-        },
-        {
-            "id": "37",
-            "title": "红色流苏与蓝色牛仔水彩插画",
-            "tag": "Illustration",
-            "desc": "",
-            "image": "./images/illustration/illustration-037.webp",
             "link": "#"
         },
         {
