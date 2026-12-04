@@ -2222,7 +2222,7 @@
         }
         .project-lightbox__controls[hidden] { display: none; }
         .project-lightbox__controls button { border-radius: 999px; min-width: 80px; height: 33px; }
-        @keyframes project-reveal { from { opacity: 0; transform: scale(.98); } }
+        @keyframes project-reveal { from { opacity: 0; } }
         @media (max-width: 900px) {
             .project-lightbox__image { max-width: calc(100vw - 32px); max-height: calc(100dvh - 128px); }
             .project-lightbox button.project-lightbox__side { display: none; }
@@ -2260,8 +2260,48 @@
             let index = 0;
             let pointer = null;
             let lastWheel = 0;
+            let origin = null;
+            let originIndex = 0;
+            let closing = false;
+            const timing = { duration: 470, easing: 'cubic-bezier(.22, 1, .36, 1)' };
+            const centered = { transform: 'translate(-50%, -50%)', opacity: 1 };
+
+            function thumbnailPose(thumb) {
+                const frame = main.getBoundingClientRect();
+                const source = thumb?.isConnected && thumb.getBoundingClientRect();
+                if (!source || !source.width || !frame.width || !frame.height) {
+                    return { transform: 'translate(-50%, -50%) scale(.9)', opacity: 0 };
+                }
+                const x = source.left + source.width / 2 - frame.left - frame.width / 2;
+                const y = source.top + source.height / 2 - frame.top - frame.height / 2;
+                const scale = Math.min(source.width / frame.width, source.height / frame.height);
+                return { transform: 'translate(-50%, -50%) translate(' + x + 'px,' + y + 'px) scale(' + scale + ')', opacity: .88 };
+            }
+
+            function closeGallery(event) {
+                event.preventDefault();
+                if (closing) return;
+                if (reduced.matches) { dialog.close(); return; }
+                closing = true;
+                main.getAnimations().forEach(animation => animation.cancel());
+                const target = index === originIndex ? thumbnailPose(origin) : thumbnailPose(null);
+                const flight = main.animate([centered, target], { ...timing, duration: 330, fill: 'forwards' });
+                dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 330, fill: 'forwards' });
+                flight.finished.then(() => dialog.close(), () => dialog.close());
+            }
+            dialog.addEventListener('cancel', closeGallery);
+            dialog.querySelector('form').addEventListener('submit', closeGallery);
+            dialog.addEventListener('close', () => {
+                main.getAnimations().forEach(animation => animation.cancel());
+                dialog.getAnimations().forEach(animation => animation.cancel());
+                closing = false;
+                origin = null;
+            });
+
+
 
             function showImage(step = 0) {
+                if (closing) return;
                 index = (index + step + images.length) % images.length;
                 main.src = images[index];
                 main.alt = title.textContent + ' — ' + (index + 1);
@@ -2274,9 +2314,9 @@
                 if (step && !reduced.matches) {
                     main.getAnimations().forEach(animation => animation.cancel());
                     main.animate([
-                        { transform: 'translate(-50%, -50%) translateX(' + (step * 14) + 'vw) scale(.72)', opacity: .55 },
+                        { transform: 'translate(-50%, -50%) translateX(' + (step * 25) + 'vw) scale(.53) rotateY(' + (-step * 19) + 'deg)', opacity: .72 },
                         { transform: 'translate(-50%, -50%)', opacity: 1 }
-                    ], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+                    ], timing);
                 }
             }
 
@@ -2293,8 +2333,11 @@
                 event.preventDefault();
                 title.textContent = item.title;
                 index = Math.max(0, images.indexOf((preview || card).dataset.source));
+                origin = (preview || card).querySelector('img');
+                originIndex = index;
                 showImage();
                 dialog.showModal();
+                if (!reduced.matches) main.animate([thumbnailPose(origin), centered], timing);
             });
 
             for (const button of dialog.querySelectorAll('[data-step]')) {
