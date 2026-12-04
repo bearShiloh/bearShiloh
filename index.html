@@ -664,7 +664,74 @@
         .archive-viewport.is-dragging, .archive-viewport.is-dragging * { cursor: grabbing; user-select: none; }
         .archive-results[data-mode="board"] { transform-origin: 0 0; }
         .archive-results[data-mode="grid"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
-        .archive-results[data-mode="stack"] { grid-auto-flow: column; grid-auto-columns: min(75vw, 350px); overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 0 20px; }
+        .archive-results[data-mode="stack"] {
+            --stack-cover: clamp(96px, 6vw, 164px);
+            --stack-gap: 20px;
+            display: block;
+            height: max(330px, calc(100dvh - 114px));
+            overflow: auto;
+            overscroll-behavior: contain;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+            padding-block: max(0px, calc((100dvh - 114px - var(--stack-cover) * 1.3333) / 2));
+            box-sizing: border-box;
+        }
+        #design-archive:has([data-mode="stack"]) { padding: 0; }
+        #design-archive:has([data-mode="stack"]) .archive-toolbar { min-height: 54px; padding: 6px 14px; }
+        #design-archive:has([data-mode="stack"]) .archive-heading {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .stack-row {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr var(--stack-cover) 1fr;
+            align-items: center;
+            column-gap: var(--stack-gap);
+            margin-block-end: var(--stack-gap);
+            scroll-snap-align: center;
+        }
+        .stack-row:last-child { margin-block-end: 0; }
+        .stack-row > .archive-card { grid-column: 2; grid-row: 1; }
+        .stack-row > .archive-card img { aspect-ratio: 3 / 4; }
+        .stack-row > .archive-card span {
+            position: absolute;
+            top: 50%;
+            left: 16px;
+            width: calc(50% - var(--stack-cover));
+            padding: 0;
+            transform: translateY(-50%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 180ms ease;
+        }
+        .stack-row.is-current > .archive-card span, .stack-row > .archive-card:focus-visible span { opacity: 1; }
+        .stack-gallery {
+            grid-column: 3;
+            grid-row: 1;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            scroll-snap-type: x proximity;
+        }
+        .stack-gallery img {
+            width: clamp(76px, var(--stack-image-width), 240px);
+            flex: none;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            scroll-snap-align: start;
+        }
+        .stack-row:not(.is-current) .stack-gallery { visibility: hidden; }
+        @media (max-width: 620px) {
+            .stack-row > .archive-card span { font-size: 11px; left: 10px; }
+            .stack-gallery { gap: 9px; }
+        }
         .archive-card { display: block; min-width: 0; text-decoration: none; scroll-snap-align: start; }
         .archive-card img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #312c39; }
         .archive-card span { display: block; padding: 9px 0; font-size: 13px; }
@@ -879,6 +946,47 @@
 
 
 
+        function updateStackFocus() {
+            if (archiveResults.dataset.mode !== 'stack') return;
+            const viewport = archiveResults.getBoundingClientRect();
+            const center = (viewport.top + viewport.bottom) / 2;
+            let nearest;
+            let distance = Infinity;
+            for (const row of archiveResults.children) {
+                const box = row.getBoundingClientRect();
+                const offset = Math.abs((box.top + box.bottom) / 2 - center);
+                if (offset < distance) {
+                    nearest = row;
+                    distance = offset;
+                }
+            }
+            for (const row of archiveResults.children) row.classList.toggle('is-current', row === nearest);
+        }
+        archiveResults.addEventListener('scroll', updateStackFocus, { passive: true });
+
+        function makeStackRow(card, item) {
+            const row = document.createElement('div');
+            row.className = 'stack-row';
+            row.append(card);
+            if (Array.isArray(item.images) && item.images.length) {
+                const gallery = document.createElement('div');
+                gallery.className = 'stack-gallery';
+                gallery.setAttribute('aria-label', item.title + ' gallery');
+                gallery.tabIndex = 0;
+                const sizes = [5, 9.3, 7, 5, 3, 7];
+                item.images.forEach((source, index) => {
+                    const image = document.createElement('img');
+                    image.src = source;
+                    image.alt = item.title + ' — ' + (index + 1);
+                    image.loading = 'lazy';
+                    image.style.setProperty('--stack-image-width', sizes[index % sizes.length] + 'vw');
+                    gallery.append(image);
+                });
+                row.append(gallery);
+            }
+            return row;
+        }
+
         function renderArchive(routeFilter) {
             if (routeFilter === 'fashion' || routeFilter === 'all') archiveFilter = routeFilter;
             const items = CATEGORY_ITEMS['design-project'] || [];
@@ -888,6 +996,7 @@
                 button.setAttribute('aria-pressed', String(archiveFilter === button.dataset.filter));
                 button.querySelector('sup').textContent = '(' + (all ? items.length : fashion.length) + ')';
             }
+            const stack = archiveResults.dataset.mode === 'stack';
             const cards = (archiveFilter === 'all' ? items : fashion).map(item => {
                 const card = document.createElement('a');
                 card.className = 'archive-card';
@@ -899,9 +1008,16 @@
                 const title = document.createElement('span');
                 title.textContent = item.title;
                 card.append(image, title);
-                return card;
+                return stack ? makeStackRow(card, item) : card;
             });
             archiveResults.replaceChildren(...cards);
+            if (stack) {
+                archiveResults.tabIndex = 0;
+                archiveResults.scrollTop = 0;
+                updateStackFocus();
+            } else {
+                archiveResults.removeAttribute('tabindex');
+            }
         }
 
         for (const button of archiveFilters) {
@@ -910,7 +1026,9 @@
         for (const button of archiveModes) {
             button.addEventListener('click', () => {
                 if (archiveResults.dataset.mode !== button.dataset.mode) resetBoard();
+                if (archiveResults.dataset.mode === button.dataset.mode) return;
                 archiveResults.dataset.mode = button.dataset.mode;
+                renderArchive();
                 archiveResults.scrollLeft = 0;
                 for (const mode of archiveModes) mode.setAttribute('aria-pressed', String(mode === button));
             });
