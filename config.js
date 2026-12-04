@@ -89,8 +89,9 @@ const CATEGORY_ITEMS = {
             "title": "Fashion 1",
             "tag": "Fashion",
             "desc": "",
-            "image": "./images/fashion/fashion-1-001.webp",
+            "image": "./images/fashion/fashion-1-161.webp",
             "images": [
+                "./images/fashion/fashion-1-001.webp",
                 "./images/fashion/fashion-1-002.webp",
                 "./images/fashion/fashion-1-003.webp",
                 "./images/fashion/fashion-1-004.webp",
@@ -249,8 +250,7 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-1-157.webp",
                 "./images/fashion/fashion-1-158.webp",
                 "./images/fashion/fashion-1-159.webp",
-                "./images/fashion/fashion-1-160.webp",
-                "./images/fashion/fashion-1-161.webp"
+                "./images/fashion/fashion-1-160.webp"
             ]
         },
         {
@@ -258,8 +258,9 @@ const CATEGORY_ITEMS = {
             "title": "Fashion 2",
             "tag": "Fashion",
             "desc": "",
-            "image": "./images/fashion/fashion-2-001.webp",
+            "image": "./images/fashion/fashion-2-113.webp",
             "images": [
+                "./images/fashion/fashion-2-001.webp",
                 "./images/fashion/fashion-2-002.webp",
                 "./images/fashion/fashion-2-003.webp",
                 "./images/fashion/fashion-2-004.webp",
@@ -370,8 +371,7 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-2-109.webp",
                 "./images/fashion/fashion-2-110.webp",
                 "./images/fashion/fashion-2-111.webp",
-                "./images/fashion/fashion-2-112.webp",
-                "./images/fashion/fashion-2-113.webp"
+                "./images/fashion/fashion-2-112.webp"
             ]
         },
         {
@@ -379,8 +379,9 @@ const CATEGORY_ITEMS = {
             "title": "Fashion 3",
             "tag": "Fashion",
             "desc": "",
-            "image": "./images/fashion/fashion-3-001.webp",
+            "image": "./images/fashion/fashion-3-099.webp",
             "images": [
+                "./images/fashion/fashion-3-001.webp",
                 "./images/fashion/fashion-3-002.webp",
                 "./images/fashion/fashion-3-003.webp",
                 "./images/fashion/fashion-3-004.webp",
@@ -477,8 +478,7 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-3-095.webp",
                 "./images/fashion/fashion-3-096.webp",
                 "./images/fashion/fashion-3-097.webp",
-                "./images/fashion/fashion-3-098.webp",
-                "./images/fashion/fashion-3-099.webp"
+                "./images/fashion/fashion-3-098.webp"
             ]
         },
         {
@@ -486,8 +486,9 @@ const CATEGORY_ITEMS = {
             "title": "Fashion 4",
             "tag": "Fashion",
             "desc": "",
-            "image": "./images/fashion/fashion-4-001.webp",
+            "image": "./images/fashion/fashion-4-042.webp",
             "images": [
+                "./images/fashion/fashion-4-001.webp",
                 "./images/fashion/fashion-4-002.webp",
                 "./images/fashion/fashion-4-003.webp",
                 "./images/fashion/fashion-4-004.webp",
@@ -527,8 +528,7 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-4-038.webp",
                 "./images/fashion/fashion-4-039.webp",
                 "./images/fashion/fashion-4-040.webp",
-                "./images/fashion/fashion-4-041.webp",
-                "./images/fashion/fashion-4-042.webp"
+                "./images/fashion/fashion-4-041.webp"
             ]
         },
         {
@@ -536,8 +536,9 @@ const CATEGORY_ITEMS = {
             "title": "Fashion 5",
             "tag": "Fashion",
             "desc": "",
-            "image": "./images/fashion/fashion-5-001.webp",
+            "image": "./images/fashion/fashion-5-048.webp",
             "images": [
+                "./images/fashion/fashion-5-001.webp",
                 "./images/fashion/fashion-5-002.webp",
                 "./images/fashion/fashion-5-003.webp",
                 "./images/fashion/fashion-5-004.webp",
@@ -583,8 +584,7 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-5-044.webp",
                 "./images/fashion/fashion-5-045.webp",
                 "./images/fashion/fashion-5-046.webp",
-                "./images/fashion/fashion-5-047.webp",
-                "./images/fashion/fashion-5-048.webp"
+                "./images/fashion/fashion-5-047.webp"
             ]
         },
         {
@@ -592,8 +592,9 @@ const CATEGORY_ITEMS = {
             "title": "Fashion 6",
             "tag": "Fashion",
             "desc": "",
-            "image": "./images/fashion/fashion-6-001.webp",
+            "image": "./images/fashion/fashion-6-025.webp",
             "images": [
+                "./images/fashion/fashion-6-001.webp",
                 "./images/fashion/fashion-6-002.webp",
                 "./images/fashion/fashion-6-003.webp",
                 "./images/fashion/fashion-6-004.webp",
@@ -616,8 +617,7 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-6-021.webp",
                 "./images/fashion/fashion-6-022.webp",
                 "./images/fashion/fashion-6-023.webp",
-                "./images/fashion/fashion-6-024.webp",
-                "./images/fashion/fashion-6-025.webp"
+                "./images/fashion/fashion-6-024.webp"
             ]
         }
     ],
