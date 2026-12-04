@@ -720,7 +720,9 @@
             scrollbar-width: none;
             scroll-snap-type: x proximity;
         }
+        .stack-gallery__preview { flex: none; padding: 0; border: 0; background: transparent; cursor: pointer; }
         .stack-gallery img {
+            display: block;
             width: clamp(76px, var(--stack-image-width), 240px);
             flex: none;
             aspect-ratio: 3 / 4;
@@ -980,7 +982,12 @@
                     image.alt = item.title + ' — ' + (index + 1);
                     image.loading = 'lazy';
                     image.style.setProperty('--stack-image-width', sizes[index % sizes.length] + 'vw');
-                    gallery.append(image);
+                    const preview = document.createElement('button');
+                    preview.type = 'button';
+                    preview.className = 'stack-gallery__preview';
+                    preview.dataset.source = source;
+                    preview.append(image);
+                    gallery.append(preview);
                 });
                 row.append(gallery);
             }
@@ -1740,7 +1747,8 @@
 
             archiveResults.addEventListener('click', event => {
                 if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                const card = event.target.closest('.archive-card');
+                const preview = event.target.closest('.stack-gallery__preview');
+                const card = preview ? preview.closest('.stack-row').querySelector('.archive-card') : event.target.closest('.archive-card');
                 if (!card) return;
                 const id = decodeURIComponent(card.hash.split('/').pop());
                 const item = CATEGORY_ITEMS['design-project'].find(project => project.id === id);
@@ -1749,7 +1757,7 @@
                 if (!images.length) return;
                 event.preventDefault();
                 title.textContent = item.title;
-                index = 0;
+                index = preview ? Math.max(0, images.indexOf(preview.dataset.source)) : 0;
                 showImage();
                 dialog.showModal();
             });
