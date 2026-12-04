@@ -652,7 +652,8 @@
     <style>
         #design-archive { min-height: 100dvh; background: #17151b; color: #f7f2ea; padding: 22px clamp(16px, 4vw, 62px) 110px; }
         .archive-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-        .archive-toolbar a, .archive-card { color: inherit; }
+        .archive-topbar { background: #17151b; }
+        .archive-card { color: inherit; }
         .archive-filters, .archive-modes { display: flex; gap: 7px; }
         .archive-filters button, .archive-modes button { cursor: pointer; font: 650 13px/1 system-ui, sans-serif; padding: 10px 14px; background: transparent; color: inherit; border: 1px solid #f7f2ea45; }
         .archive-filters button[aria-pressed="true"], .archive-modes button[aria-pressed="true"] { background: #eec7ff; border-color: #eec7ff; color: #17151b; }
@@ -674,9 +675,6 @@
 
         #design-archive:has([data-mode="board"]) { padding: 0 0 64px; }
         #design-archive:has([data-mode="board"]) .archive-toolbar {
-            position: sticky;
-            top: 0;
-            z-index: 4;
             min-height: 54px;
             box-sizing: border-box;
             padding: 6px 14px;
@@ -734,12 +732,21 @@
         @media (prefers-reduced-motion: reduce) { .archive-results[data-mode="board"] .archive-card span { transition: none; } }
     </style>
     <section class="view" id="design-archive" aria-labelledby="archive-title">
+        <div class="cat-topbar archive-topbar" id="archive-topbar">
+            <div style="display:flex;align-items:baseline;">
+                <a href="#home" class="logo">SHILOH</a>
+                <span class="tagline">Curated portfolio.</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;">
+                <nav id="archive-topnav"></nav>
+                <span class="menu-btn" id="archive-menu-btn">| Menu |</span>
+            </div>
+        </div>
         <div class="archive-toolbar">
             <div class="archive-filters" role="group" aria-label="项目筛选">
                 <button type="button" data-filter="all" aria-pressed="true">All <sup></sup></button>
                 <button type="button" data-filter="fashion" aria-pressed="false">Fashion <sup></sup></button>
             </div>
-            <a href="#home">SHILOH</a>
         </div>
         <h1 class="archive-heading" id="archive-title">Design Project</h1>
         <div class="archive-viewport"><div class="archive-results" id="archive-results" data-mode="board"></div></div>
@@ -924,6 +931,7 @@
                 archive.classList.add('active');
                 currentView = 'archive';
                 galleryRunning = false;
+                renderCategoryNav('archive-topnav', 'design-project');
                 renderArchive(parts[2]);
             } else if (route === 'category') {
                 views.category.classList.add('active');
@@ -955,6 +963,12 @@
         // ============================================================
         //  RENDER CATEGORY
         // ============================================================
+        function renderCategoryNav(id, catId) {
+            document.getElementById(id).innerHTML = CATEGORIES.map(c =>
+                `<a href="#category/${c.id}" style="${c.id === catId ? 'font-weight:700;' : ''}">${c.navLabel}</a>`
+            ).join('') + `<a href="mailto:${SITE.email}">Follow</a>`;
+        }
+
         let currentCat = null;
         function renderCategory(catId, filter) {
             const cat = CATEGORIES.find(c => c.id === catId);
@@ -972,9 +986,7 @@
             document.getElementById('cat-title').textContent = cat.heroTitle || cat.en;
 
             // Top nav
-            document.getElementById('cat-topnav').innerHTML = CATEGORIES.map(c =>
-                `<a href="#category/${c.id}" style="${c.id === catId ? 'font-weight:700;' : ''}">${c.navLabel}</a>`
-            ).join('') + `<a href="mailto:${SITE.email}">Follow</a>`;
+            renderCategoryNav('cat-topnav', catId);
 
             // Grid (no tag, no links, just image + title + desc)
             const items = CATEGORY_ITEMS[catId] || [];
@@ -1049,6 +1061,7 @@
 
             document.getElementById('menu-close').onclick = closeMenu;
             document.getElementById('cat-menu-btn').onclick = openMenu;
+            document.getElementById('archive-menu-btn').onclick = openMenu;
             document.getElementById('detail-menu-btn').onclick = openMenu;
         }
         function openMenu() {
