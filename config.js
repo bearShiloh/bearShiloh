@@ -972,9 +972,9 @@ const CATEGORY_ITEMS = {
         }
     ],
     'portfolio': [
-        { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
-        { id: '2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
-        { id: '3', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
+        { id: '1', title: 'Placeholder Title3', desc: 'Design Project 1', image: './demoimg3.jpg', link: '#' },
+        { id: '2', title: 'Placeholder Title2', desc: 'Design Project 2', image: './demoimg2.jpg', link: '#' },
+        { id: '3', title: 'Placeholder Title1', desc: 'Design Project 3', image: './demoimg.jpg', link: '#', },
     ],
     'illustration': [
         { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
