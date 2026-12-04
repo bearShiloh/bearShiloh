@@ -1552,6 +1552,54 @@ const CATEGORY_ITEMS = {
             "desc": "",
             "image": "./images/illustration/illustration-033.webp",
             "link": "#"
+        },
+        {
+            "id": "34",
+            "title": "奢华皮草时装秀模特",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-034.webp",
+            "link": "#"
+        },
+        {
+            "id": "35",
+            "title": "手绘风优雅女士与香奈儿标志",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-035.webp",
+            "link": "#"
+        },
+        {
+            "id": "36",
+            "title": "水彩豹纹时装漫步",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-036.webp",
+            "link": "#"
+        },
+        {
+            "id": "37",
+            "title": "红色流苏与蓝色牛仔水彩插画",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-037.webp",
+            "link": "#"
+        },
+        {
+            "id": "38",
+            "title": "豹纹大衣与华丽高跟靴",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-038.webp",
+            "link": "#"
+        },
+        {
+            "id": "39",
+            "title": "香奈儿雪境红靴时装插画",
+            "tag": "Illustration",
+            "desc": "",
+            "image": "./images/illustration/illustration-039.webp",
+            "link": "#"
         }
     ],
 };
