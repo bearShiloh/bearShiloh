@@ -692,8 +692,12 @@
         .illustration-tv .cat-grid.illustration-motion {
             width: min(84%, 1920px);
             height: max(320px, calc(100dvh - 160px));
-            border: 1px solid #17252a;
+            border: 1px solid transparent;
             border-radius: 12% / 17%;
+            mask-image:
+                linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
+                linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+            mask-composite: intersect;
             background:
                 radial-gradient(circle, #6d829442 0 1px, transparent 1.6px) 0 0 / 21px 21px,
                 radial-gradient(ellipse, #171d21 7%, #101416 64%, #05090b 100%);
