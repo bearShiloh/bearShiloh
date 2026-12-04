@@ -947,6 +947,108 @@
         galleryLoop();
         navigate(location.hash || '#home');
     </script>
+    <style>
+        .resume-tab {
+            position: fixed;
+            z-index: 30;
+            inset: 32% 0 auto auto;
+            padding: 10px 8px 10px 12px;
+            border: 0;
+            border-radius: 8px 0 0 8px;
+            background: #201e23;
+            cursor: pointer;
+        }
+        .resume-tab__paper {
+            display: grid;
+            place-content: center;
+            gap: 5px;
+            width: 42px;
+            height: 54px;
+            color: #201e23;
+            background: #fff8ef;
+            clip-path: polygon(0 0, 76% 0, 100% 19%, 100% 100%, 0 100%);
+            font: bold 16px/1 system-ui, sans-serif;
+            transform: rotate(-8deg);
+            transition: transform 220ms ease;
+        }
+        .resume-tab__paper::after {
+            content: "";
+            height: 6px;
+            border-block: 1px solid #b27648;
+        }
+        .resume-tab:hover .resume-tab__paper,
+        .resume-tab:focus-visible .resume-tab__paper { transform: translateX(-3px) rotate(0); }
+
+        .resume-drawer {
+            position: fixed;
+            inset: 0 0 0 auto;
+            margin: 0;
+            box-sizing: border-box;
+            width: min(390px, 100%);
+            max-width: none;
+            height: 100%;
+            max-height: none;
+            padding: 28px;
+            border: 0;
+            background: #fff8ef;
+            color: #201e23;
+        }
+        .resume-drawer[open] { animation: resume-slide-in 260ms ease-out; }
+        .resume-drawer::backdrop { background: rgb(25 20 25 / 48%); }
+        .resume-drawer form { display: flex; justify-content: flex-end; }
+        .resume-drawer button, .resume-drawer a {
+            display: inline-block;
+            padding: 10px 14px;
+            border: 1px solid currentColor;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+        .resume-drawer h2 { margin: 32px 0 20px; }
+        @keyframes resume-slide-in {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        @media (max-width: 600px) {
+            .resume-tab { inset: auto 0 max(80px, env(safe-area-inset-bottom)) auto; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .resume-tab__paper { transition: none; }
+            .resume-drawer[open] { animation: none; }
+        }
+        @media print { .resume-tab { display: none; } }
+    </style>
+    <button class="resume-tab" id="resume-tab" type="button"
+        aria-label="打开履历 · Open résumé" aria-haspopup="dialog" aria-controls="resume-drawer">
+        <span class="resume-tab__paper" aria-hidden="true">CV</span>
+    </button>
+    <dialog class="resume-drawer" id="resume-drawer" aria-labelledby="resume-drawer-title">
+        <form method="dialog">
+            <button type="submit" autofocus>关闭 · Close</button>
+        </form>
+        <h2 id="resume-drawer-title">Resume / 履历</h2>
+        <a id="resume-drawer-link" href="#category/resume">查看履历 · View résumé</a>
+    </dialog>
+    <script>
+        (() => {
+            const tab = document.getElementById('resume-tab');
+            const drawer = document.getElementById('resume-drawer');
+            const resumeLink = document.getElementById('resume-drawer-link');
+
+            tab.addEventListener('click', () => drawer.showModal());
+            resumeLink.addEventListener('click', () => drawer.close());
+            drawer.addEventListener('close', () => tab.focus({ preventScroll: true }));
+            drawer.addEventListener('click', event => {
+                if (event.target !== drawer) return;
+                const bounds = drawer.getBoundingClientRect();
+                if (event.clientX < bounds.left || event.clientX > bounds.right ||
+                    event.clientY < bounds.top || event.clientY > bounds.bottom) {
+                    drawer.close();
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>
