@@ -822,6 +822,72 @@
             .is-planning-viewer .project-lightbox__image { max-width: calc(100vw - 32px); }
         }
     </style>
+    <style>
+        .illustration-player {
+            position: absolute;
+            z-index: 23;
+            top: -9%;
+            right: max(8%, calc((100% - 1860px) / 2));
+            width: clamp(92px, 7vw, 130px);
+            aspect-ratio: 735 / 1238;
+            border: 1px solid #acacab;
+            border-radius: 10% / 6%;
+            background: linear-gradient(116deg, #dadada, #9e9f9e 37%, #696a6a 75%, #444546);
+            box-shadow: inset 1px 0 4px #fff9, 0 6px 16px #0008;
+            transform: rotate(24deg);
+        }
+        .illustration-player__screen {
+            position: absolute;
+            inset: 4.5% 7.5% 57%;
+            border: 1px solid #30302c;
+            border-radius: 5%;
+            background: linear-gradient(148deg, #28282a, #0c0c0e 80%);
+            box-shadow: inset 0 1px 4px #000;
+        }
+        .illustration-player__wheel {
+            position: absolute;
+            top: 52%;
+            left: 19%;
+            width: 62%;
+            aspect-ratio: 1;
+            border: 1px solid #777;
+            border-radius: 50%;
+            background: radial-gradient(circle, #999 0 25%, #777 26%, #d7d7d3 27%, #bebebc 100%);
+        }
+        .illustration-player__menu {
+            position: absolute;
+            top: 9%;
+            width: 100%;
+            text-align: center;
+            color: #5a5d60;
+            font: 750 clamp(5px, .46vw, 9px)/1 system-ui, sans-serif;
+        }
+        .illustration-player__wheel button {
+            position: absolute;
+            top: 50%;
+            display: grid;
+            place-items: center;
+            width: 46%;
+            min-height: 28px;
+            height: 50%;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #53575a;
+            font: 700 clamp(12px, 1.35vw, 19px)/1 system-ui, sans-serif;
+            cursor: pointer;
+            transform: translateY(-50%);
+        }
+        .illustration-player__wheel button:first-of-type { left: -9%; }
+        .illustration-player__wheel button:last-of-type { right: -9%; }
+        .illustration-player__wheel button:hover,
+        .illustration-player__wheel button:active { background: #23272924; color: #181b1d; }
+        .illustration-player__wheel button:focus-visible { outline: 2px solid #171719; outline-offset: 1px; }
+        @media (max-width: 640px) {
+            .illustration-player { top: -4%; right: 8%; width: 82px; transform: rotate(15deg); }
+        }
+    </style>
 </head>
 
 <body>
@@ -867,6 +933,14 @@
             <div class="cat-grid" id="cat-grid"></div>
             <div class="illustration-tv__stickers">
                 <button class="illustration-tv__help" type="button" popovertarget="illustration-tv-instructions" aria-label="插画浏览帮助">?</button>
+                <div class="illustration-player" role="group" aria-label="插画翻页">
+                    <span class="illustration-player__screen" aria-hidden="true"></span>
+                    <div class="illustration-player__wheel">
+                        <span class="illustration-player__menu" aria-hidden="true">MENU</span>
+                        <button type="button" data-illustration-step="-1" aria-label="上一张插画"><span aria-hidden="true">⏮</span></button>
+                        <button type="button" data-illustration-step="1" aria-label="下一张插画"><span aria-hidden="true">⏭</span></button>
+                    </div>
+                </div>
                 <p class="illustration-tv__badge">ILLUSTRATION</p>
                 <div class="illustration-tv__instructions" id="illustration-tv-instructions" popover>悬停图片后滚动缩放，按住图片拖动。拖动画面空白处或按 ← / → 换台。</div>
             </div>
@@ -1550,6 +1624,10 @@
                 card.dataset.channel = offset === 0 ? 'main' : offset === 1 ? 'next'
                     : offset === cards.length - 1 ? 'prev' : 'offscreen';
             });
+        }
+
+        for (const button of document.querySelectorAll('[data-illustration-step]')) {
+            button.addEventListener('click', () => showIllustrationChannel(Number(button.dataset.illustrationStep)));
         }
 
         illustrationGrid.addEventListener('pointerdown', event => {
