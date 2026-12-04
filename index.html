@@ -789,6 +789,22 @@
         .illustration-motion .cat-card.is-image-active { z-index: 4; }
         .illustration-motion .cat-card.is-image-dragging img { cursor: grabbing; }
     </style>
+
+    <style>
+        .detail-body.is-page-series {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 24px;
+            width: min(100%, 1500px);
+            margin-inline: auto;
+            box-sizing: border-box;
+        }
+        .is-page-series .detail-left { width: 100%; }
+        .is-page-series .detail-left .main-img { display: block; width: 100%; height: auto; }
+        .detail-pages { display: grid; gap: 16px; margin-top: 16px; }
+        .detail-pages:empty { display: none; }
+        .is-page-series .visit-btn { display: none; }
+    </style>
 </head>
 
 <body>
@@ -853,6 +869,7 @@
         <div class="detail-body">
             <div class="detail-left">
                 <img class="main-img" id="detail-main-img" src="" alt="">
+                <div class="detail-pages" id="detail-pages"></div>
             </div>
             <div class="detail-right">
                 <h1 id="detail-title"></h1>
@@ -1087,7 +1104,7 @@
             <button type="button" data-mode="grid" aria-pressed="false">Grid</button>
         </div>
     </section>
-    <script src="config.js?v=0ca90170a3bc"></script>
+    <script src="config.js?v=f4ee11f1aa5f"></script>
     <script>
         // ============================================================
         //  ROUTER
@@ -1654,6 +1671,17 @@
             document.getElementById('detail-desc').textContent = item.desc;
             document.getElementById('detail-link').href = item.link || '#';
             document.getElementById('detail-main-img').src = item.image;
+            const pages = catId === 'portfolio' && Array.isArray(item.images) ? item.images : [];
+            document.querySelector('.detail-body').classList.toggle('is-page-series', pages.length > 0);
+            document.getElementById('detail-pages').replaceChildren(...pages.map((source, index) => {
+                const page = document.createElement('img');
+                page.className = 'main-img';
+                page.src = source;
+                page.alt = item.title + ' — ' + (index + 2);
+                page.loading = 'lazy';
+                page.decoding = 'async';
+                return page;
+            }));
             document.getElementById('detail-back').onclick = () => { location.hash = '#category/' + catId; };
 
             // Top nav
