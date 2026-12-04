@@ -684,6 +684,77 @@
             box-shadow: -1px 0 rgb(230 36 67 / 26%), 1px 0 rgb(37 173 236 / 26%);
         }
     </style>
+    <style>
+        html.illustration-crt #view-category { background: #050607 !important; }
+        .illustration-tv { position: relative; }
+        .illustration-tv__stickers { display: none; }
+        html.illustration-crt #view-category .illustration-tv__stickers { display: contents; }
+        .illustration-tv .cat-grid.illustration-motion {
+            width: min(84%, 1920px);
+            height: max(320px, calc(100dvh - 160px));
+            border: 1px solid #17252a;
+            border-radius: 12% / 17%;
+            background:
+                radial-gradient(circle, #6d829442 0 1px, transparent 1.6px) 0 0 / 21px 21px,
+                radial-gradient(ellipse, #171d21 7%, #101416 64%, #05090b 100%);
+            box-shadow: inset 0 0 65px 18px #020406, 0 0 25px #19424d48, 2px 0 14px #16286c35;
+        }
+        .illustration-tv .illustration-motion::after {
+            background:
+                repeating-linear-gradient(transparent 0 2px, #0004 2px 4px),
+                radial-gradient(ellipse at center, transparent 41%, #020304a1 100%);
+        }
+        .illustration-tv .illustration-motion .cat-card img {
+            filter: saturate(.93) contrast(1.07) drop-shadow(-2px 0 #e93c5177) drop-shadow(2px 0 #27aee88a);
+        }
+        .illustration-tv__help, .illustration-tv__badge {
+            position: absolute;
+            z-index: 22;
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            font-weight: 950;
+        }
+        .illustration-tv__help {
+            top: 2%;
+            left: max(4%, calc((100% - 1950px) / 2));
+            width: clamp(47px, 6vw, 94px);
+            aspect-ratio: 1.18;
+            padding: 0;
+            border: 3px solid #171201;
+            outline: 4px solid #ffe330;
+            border-radius: 56% 40% 55% 38%;
+            background: #ffe330;
+            color: #151107;
+            font-size: clamp(22px, 3vw, 47px);
+            transform: rotate(-12deg);
+            cursor: pointer;
+        }
+        .illustration-tv__badge {
+            bottom: 1%;
+            right: max(3%, calc((100% - 1900px) / 2));
+            padding: clamp(10px, 1.8vw, 24px) clamp(12px, 2.7vw, 40px);
+            border: 3px solid #ffe330;
+            outline: 6px solid #195943;
+            border-radius: 17px 24px 20px 12px;
+            background: #195943;
+            color: #ffe330;
+            font-size: clamp(12px, 2vw, 31px);
+            font-style: italic;
+            letter-spacing: .035em;
+            transform: rotate(-12deg);
+            pointer-events: none;
+        }
+        .illustration-tv__instructions {
+            margin: clamp(95px, 17vh, 175px) auto auto 9vw;
+            max-width: min(320px, 80vw);
+            padding: 16px 20px;
+            border: 1px solid #ffe330;
+            border-radius: 10px;
+            background: #172124;
+            color: white;
+        }
+        @media (max-width: 640px) { .illustration-tv .cat-grid.illustration-motion { width: 94%; } }
+    </style>
 </head>
 
 <body>
@@ -725,7 +796,14 @@
         <div class="cat-hero" id="cat-hero">
             <h1 id="cat-title"></h1>
         </div>
-        <div class="cat-grid" id="cat-grid"></div>
+        <div class="illustration-tv">
+            <div class="cat-grid" id="cat-grid"></div>
+            <div class="illustration-tv__stickers">
+                <button class="illustration-tv__help" type="button" popovertarget="illustration-tv-instructions" aria-label="插画浏览帮助">?</button>
+                <p class="illustration-tv__badge">ILLUSTRATION</p>
+                <div class="illustration-tv__instructions" id="illustration-tv-instructions" popover>拖动、滚动或按 ← / → 换台。点击中央图片查看作品。</div>
+            </div>
+        </div>
         <div class="bottom-nav" id="cat-bottomnav"></div>
     </div>
 
