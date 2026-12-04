@@ -878,7 +878,42 @@
         .archive-viewport:has([data-mode="board"]) { overflow: hidden; height: max(330px, calc(100dvh - 110px)); cursor: grab; touch-action: none; }
         .archive-viewport.is-dragging, .archive-viewport.is-dragging * { cursor: grabbing; user-select: none; }
         .archive-results[data-mode="board"] { transform-origin: 0 0; }
-        .archive-results[data-mode="grid"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+        #design-archive:has([data-mode="grid"]) { padding: 0 14px 82px; }
+        #design-archive:has([data-mode="grid"]) .archive-topbar { margin-inline: -14px; }
+        #design-archive:has([data-mode="grid"]) .archive-toolbar { min-height: 54px; padding-block: 6px; }
+        #design-archive:has([data-mode="grid"]) .archive-heading {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .archive-results[data-mode="grid"] {
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .archive-results[data-mode="grid"] .archive-card { overflow: hidden; }
+        .archive-results[data-mode="grid"] .archive-card img {
+            transition: transform 320ms cubic-bezier(.22, 1, .36, 1), filter 320ms ease;
+        }
+        .archive-results[data-mode="grid"] .archive-card:is(:hover, :focus-visible) img {
+            transform: scale(1.035);
+            filter: brightness(1.06);
+        }
+        .archive-results[data-mode="grid"] .archive-card:nth-child(-n + 24) {
+            animation: archive-grid-in 380ms cubic-bezier(.22, 1, .36, 1) both;
+        }
+        @keyframes archive-grid-in {
+            from { opacity: 0; transform: translateY(10px) scale(.98); }
+        }
+        @media (max-width: 1600px) { .archive-results[data-mode="grid"] { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+        @media (max-width: 1000px) { .archive-results[data-mode="grid"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (max-width: 620px) { .archive-results[data-mode="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+        @media (prefers-reduced-motion: reduce) {
+            .archive-results[data-mode="grid"] .archive-card:nth-child(-n + 24) { animation: none; }
+            .archive-results[data-mode="grid"] .archive-card img { transition: none; }
+        }
         .archive-results[data-mode="stack"] {
             --stack-cover: clamp(96px, 6vw, 164px);
             --stack-gap: 20px;
@@ -954,7 +989,6 @@
         .archive-card span { display: block; padding: 9px 0; font-size: 13px; }
         .archive-card:hover span { text-decoration: underline; }
         @media (max-width: 620px) {
-            .archive-results[data-mode="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
         #design-archive:has([data-mode="board"]) { padding: 0 0 64px; }
@@ -1307,10 +1341,10 @@
             const mode = archiveResults.dataset.mode;
             const stack = mode === 'stack';
             const cards = selected.flatMap(item => {
-                const sources = mode === 'board'
+                const sources = mode === 'board' || mode === 'grid'
                     ? [...new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])])].filter(Boolean)
                     : [item.image];
-                return sources.map(source => {
+                return sources.map((source, photoIndex) => {
                     const card = document.createElement('a');
                     card.className = 'archive-card';
                     card.href = '#detail/design-project/' + encodeURIComponent(item.id);
@@ -1319,9 +1353,14 @@
                     image.src = source;
                     image.alt = '';
                     image.loading = 'lazy';
-                    const title = document.createElement('span');
-                    title.textContent = item.title;
-                    card.append(image, title);
+                    card.append(image);
+                    if (mode === 'grid') {
+                        card.setAttribute('aria-label', item.title + ' — ' + (photoIndex + 1));
+                    } else {
+                        const title = document.createElement('span');
+                        title.textContent = item.title;
+                        card.append(title);
+                    }
                     return stack ? makeStackRow(card, item) : card;
                 });
             });
