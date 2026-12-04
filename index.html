@@ -799,6 +799,17 @@
         @media (max-width: 1020px) { .archive-results[data-mode="board"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
         @media (max-width: 620px) { .archive-results[data-mode="board"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (prefers-reduced-motion: reduce) { .archive-results[data-mode="board"] .archive-card span { transition: none; } }
+
+        html:has(#design-archive.active [data-mode="board"]) { overflow: hidden; }
+        #design-archive:has([data-mode="board"]) { padding: 0; }
+        .archive-viewport:has([data-mode="board"]) {
+            position: relative;
+            height: max(1px, calc(100dvh - 110px));
+            overscroll-behavior: contain;
+        }
+        .archive-results[data-mode="board"] { position: absolute; inset: 0; display: block; }
+        .archive-results[data-mode="board"] .archive-card { position: absolute; margin: 0; }
+        .archive-results[data-mode="board"] .archive-card img { height: 100%; }
     </style>
     <section class="view" id="design-archive" aria-labelledby="archive-title">
         <div class="cat-topbar archive-topbar" id="archive-topbar">
@@ -848,6 +859,68 @@
         let boardDrag = null;
         let suppressBoardClick = false;
 
+        const boardTiles = new Map();
+        let boardCards = [];
+
+        function clearBoardTiles() {
+            for (const tile of boardTiles.values()) tile.remove();
+            boardTiles.clear();
+        }
+
+        function wrapBoardIndex(index, length) {
+            return ((index % length) + length) % length;
+        }
+
+        function renderBoardTiles() {
+            if (!boardIsActive() || !boardCards.length) return;
+            const width = boardViewport.clientWidth;
+            const height = boardViewport.clientHeight;
+            if (!width || !height) return;
+            const columns = width > 1600 ? 8 : width > 1020 ? 6 : width > 620 ? 4 : 2;
+            const rows = Math.ceil(boardCards.length / columns);
+            const gap = 2;
+            const tileWidth = ((width - columns * gap) / columns) * boardCamera.zoom;
+            const tileHeight = tileWidth * 1.3;
+            const stepX = tileWidth + gap * boardCamera.zoom;
+            const stepY = tileHeight + gap * boardCamera.zoom;
+            const firstColumn = Math.floor(-boardCamera.x / stepX);
+            const lastColumn = Math.ceil((width - boardCamera.x) / stepX);
+            const firstRow = Math.floor(-boardCamera.y / stepY);
+            const lastRow = Math.ceil((height - boardCamera.y) / stepY);
+
+            for (const [key, tile] of boardTiles) {
+                const { row, column } = tile;
+                if (row < firstRow || row > lastRow || column < firstColumn || column > lastColumn) {
+                    tile.element.remove();
+                    boardTiles.delete(key);
+                }
+            }
+            for (let row = firstRow; row <= lastRow; row++) {
+                for (let column = firstColumn; column <= lastColumn; column++) {
+                    const key = row + '/' + column;
+                    const index = (wrapBoardIndex(row, rows) * columns + wrapBoardIndex(column, columns)) % boardCards.length;
+                    let tile = boardTiles.get(key);
+                    if (!tile) {
+                        const element = boardCards[index].cloneNode(true);
+                        tile = { row, column, element, index };
+                        boardTiles.set(key, tile);
+                        archiveResults.append(element);
+                    } else if (tile.index !== index) {
+                        const element = boardCards[index].cloneNode(true);
+                        tile.element.replaceWith(element);
+                        Object.assign(tile, { element, index });
+                    }
+                    tile.element.style.width = tileWidth + 'px';
+                    tile.element.style.height = tileHeight + 'px';
+                    tile.element.style.transform = 'translate3d(' + (boardCamera.x + column * stepX) + 'px,' +
+                        (boardCamera.y + row * stepY) + 'px,0)';
+                }
+            }
+        }
+
+        new ResizeObserver(renderBoardTiles).observe(boardViewport);
+
+
         function boardIsActive() {
             return archive.classList.contains('active') && archiveResults.dataset.mode === 'board';
         }
@@ -861,17 +934,13 @@
                 boardCamera[key] = Math.abs(difference) < .001 ? boardTarget[key] : boardCamera[key] + difference * easing;
                 moving ||= boardCamera[key] !== boardTarget[key];
             }
-            archiveResults.style.transform =
-                'translate3d(' + boardCamera.x + 'px,' + boardCamera.y + 'px,0) scale(' + boardCamera.zoom + ')';
+            renderBoardTiles();
             if (moving) boardFrame = requestAnimationFrame(drawBoard);
         }
 
         function moveBoard(x, y) {
-            const limitX = boardViewport.clientWidth * Math.max(.32, boardTarget.zoom - .65);
-            const verticalPadding = boardViewport.clientHeight * .38;
-            const overflowY = Math.max(0, archiveResults.offsetHeight * boardTarget.zoom - boardViewport.clientHeight);
-            boardTarget.x = Math.max(-limitX, Math.min(limitX, x));
-            boardTarget.y = Math.max(-overflowY - verticalPadding, Math.min(verticalPadding, y));
+            boardTarget.x = x;
+            boardTarget.y = y;
             if (!boardFrame) boardFrame = requestAnimationFrame(drawBoard);
         }
 
@@ -882,7 +951,7 @@
             boardViewport.classList.remove('is-dragging');
             Object.assign(boardTarget, { x: 0, y: 0, zoom: 1 });
             Object.assign(boardCamera, boardTarget);
-            archiveResults.style.removeProperty('transform');
+            clearBoardTiles();
         }
 
         boardViewport.addEventListener('pointerdown', event => {
@@ -929,6 +998,14 @@
                 suppressBoardClick = false;
             }
         }, true);
+
+        boardViewport.addEventListener('keydown', event => {
+            if (!boardIsActive()) return;
+            const delta = { ArrowLeft: [120, 0], ArrowRight: [-120, 0], ArrowUp: [0, 120], ArrowDown: [0, -120] }[event.key];
+            if (!delta) return;
+            event.preventDefault();
+            moveBoard(boardTarget.x + delta[0], boardTarget.y + delta[1]);
+        });
 
         boardViewport.addEventListener('wheel', event => {
             if (!boardIsActive()) return;
@@ -1025,6 +1102,14 @@
                     return stack ? makeStackRow(card, item) : card;
                 });
             });
+            clearBoardTiles();
+            if (mode === 'board') {
+                boardCards = cards;
+                archiveResults.replaceChildren();
+                archiveResults.tabIndex = 0;
+                renderBoardTiles();
+                return;
+            }
             archiveResults.replaceChildren(...cards);
             if (stack) {
                 archiveResults.tabIndex = 0;
