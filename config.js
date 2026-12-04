@@ -84,9 +84,9 @@ const CATEGORIES = [
 // 每个分类放占位数据，替换成你自己的内容即可
 const CATEGORY_ITEMS = {
     'design-project': [
-        { id: 'dp1', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
-        { id: 'dp2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
-        { id: 'dp2', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
+        { tag: 'Fashion', id: 'dp1', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
+        { tag: 'Fashion', id: 'dp2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
+        { tag: 'Fashion', id: 'dp3', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
     ],
     'portfolio': [
         { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
