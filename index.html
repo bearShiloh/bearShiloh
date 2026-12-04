@@ -586,6 +586,12 @@
             }
         }
     </style>
+    <style>
+        .cat-grid.illustration-motion { overflow: hidden; perspective: 850px; touch-action: pan-y; cursor: grab; }
+        .cat-grid.illustration-motion:active, .cat-grid.illustration-motion:active .cat-card { cursor: grabbing; }
+        .cat-grid.illustration-motion .cat-card { will-change: transform; }
+        .cat-grid.illustration-motion img { user-select: none; }
+    </style>
 </head>
 
 <body>
@@ -1204,11 +1210,83 @@
             ).join('') + `<a href="mailto:${SITE.email}">Follow</a>`;
         }
 
+        const illustrationGrid = document.getElementById('cat-grid');
+        const illustrationMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        let illustrationDrag;
+        let illustrationAnimation;
+        let illustrationX = 0;
+        let illustrationY = 0;
+        let illustrationMoved = false;
+
+        function moveIllustrations(x, y) {
+            illustrationX = x;
+            illustrationY = y;
+            for (const [index, card] of Array.from(illustrationGrid.children).entries()) {
+                const depth = 0.78 + (index % 3) * 0.22;
+                card.style.transform = 'translate3d(' + x * depth + 'px,' + y * depth + 'px,0)';
+            }
+        }
+
+        illustrationGrid.addEventListener('pointerdown', event => {
+            if (!illustrationGrid.classList.contains('illustration-motion') || !event.isPrimary || event.button !== 0) return;
+            cancelAnimationFrame(illustrationAnimation);
+            illustrationMoved = false;
+            illustrationDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
+        });
+        illustrationGrid.addEventListener('pointermove', event => {
+            const drag = illustrationDrag;
+            if (!drag || drag.id !== event.pointerId) return;
+            const dx = event.clientX - drag.x;
+            const dy = event.clientY - drag.y;
+            if (!illustrationMoved && Math.hypot(dx, dy) < 5) return;
+            if (!illustrationMoved) illustrationGrid.setPointerCapture(event.pointerId);
+            illustrationMoved = true;
+            Object.assign(drag, { x: event.clientX, y: event.clientY, dx, dy });
+            const limit = illustrationGrid.clientWidth * .24;
+            moveIllustrations(Math.max(-limit, Math.min(limit, illustrationX + dx)),
+                Math.max(-100, Math.min(100, illustrationY + dy)));
+        });
+        window.addEventListener('pointerup', endIllustrationDrag);
+        window.addEventListener('pointercancel', endIllustrationDrag);
+        function endIllustrationDrag(event) {
+            if (illustrationDrag?.id !== event.pointerId) return;
+            const drag = illustrationDrag;
+            illustrationDrag = undefined;
+            if (!illustrationMoved || illustrationMotion.matches || event.type !== 'pointerup') return;
+            const limit = illustrationGrid.clientWidth * .24;
+            const fromX = illustrationX;
+            const fromY = illustrationY;
+            const toX = Math.max(-limit, Math.min(limit, fromX + drag.dx * 5));
+            const toY = Math.max(-100, Math.min(100, fromY + drag.dy * 5));
+            const started = performance.now();
+            function ease(now) {
+                const t = Math.min(1, (now - started) / 460);
+                const p = 1 - Math.pow(1 - t, 3);
+                moveIllustrations(fromX + (toX - fromX) * p, fromY + (toY - fromY) * p);
+                if (t < 1) illustrationAnimation = requestAnimationFrame(ease);
+            }
+            illustrationAnimation = requestAnimationFrame(ease);
+        }
+        illustrationGrid.addEventListener('dragstart', event => {
+            if (illustrationGrid.classList.contains('illustration-motion')) event.preventDefault();
+        });
+        illustrationGrid.addEventListener('click', event => {
+            if (!illustrationGrid.classList.contains('illustration-motion') || !illustrationMoved || !event.detail) return;
+            event.preventDefault();
+            event.stopPropagation();
+            illustrationMoved = false;
+        }, true);
+
         let currentCat = null;
         function renderCategory(catId, filter) {
             const cat = CATEGORIES.find(c => c.id === catId);
             if (!cat) { location.hash = '#home'; return; }
             currentCat = cat;
+            cancelAnimationFrame(illustrationAnimation);
+            illustrationDrag = undefined;
+            illustrationMoved = false;
+            illustrationX = illustrationY = 0;
+            illustrationGrid.classList.toggle('illustration-motion', catId === 'illustration');
 
             // Colors
             const hero = document.getElementById('cat-hero');
