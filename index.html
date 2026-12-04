@@ -863,7 +863,7 @@
         let boardCards = [];
 
         function clearBoardTiles() {
-            for (const tile of boardTiles.values()) tile.remove();
+            for (const tile of boardTiles.values()) tile.element.remove();
             boardTiles.clear();
         }
 
@@ -1129,8 +1129,8 @@
         }
         for (const button of archiveModes) {
             button.addEventListener('click', () => {
-                if (archiveResults.dataset.mode !== button.dataset.mode) resetBoard();
                 if (archiveResults.dataset.mode === button.dataset.mode) return;
+                resetBoard();
                 archiveResults.dataset.mode = button.dataset.mode;
                 renderArchive();
                 archiveResults.scrollLeft = 0;
