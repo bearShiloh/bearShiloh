@@ -875,13 +875,13 @@
         .archive-heading { margin: 34px 0 24px; font-size: clamp(32px, 7vw, 94px); line-height: .95; letter-spacing: -.065em; }
         .archive-modes { position: fixed; z-index: 25; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 6px; background: #17151b; color: #f7f2ea; border: 1px solid #f7f2ea45; }
         .archive-results { display: grid; gap: 12px; }
-        .archive-viewport:has([data-mode="board"]) { overflow: hidden; height: max(330px, calc(100dvh - 110px)); cursor: grab; touch-action: none; }
+        .archive-viewport:has(.archive-results[data-mode="board"]) { overflow: hidden; height: max(330px, calc(100dvh - 110px)); cursor: grab; touch-action: none; }
         .archive-viewport.is-dragging, .archive-viewport.is-dragging * { cursor: grabbing; user-select: none; }
         .archive-results[data-mode="board"] { transform-origin: 0 0; }
-        #design-archive:has([data-mode="grid"]) { padding: 0 14px 82px; }
-        #design-archive:has([data-mode="grid"]) .archive-topbar { margin-inline: -14px; }
-        #design-archive:has([data-mode="grid"]) .archive-toolbar { min-height: 54px; padding-block: 6px; }
-        #design-archive:has([data-mode="grid"]) .archive-heading {
+        #design-archive:has(.archive-results[data-mode="grid"]) { padding: 0 14px 82px; }
+        #design-archive:has(.archive-results[data-mode="grid"]) .archive-topbar { margin-inline: -14px; }
+        #design-archive:has(.archive-results[data-mode="grid"]) .archive-toolbar { min-height: 54px; padding-block: 6px; }
+        #design-archive:has(.archive-results[data-mode="grid"]) .archive-heading {
             position: absolute;
             width: 1px;
             height: 1px;
@@ -926,9 +926,9 @@
             padding-block: max(0px, calc((100dvh - 114px - var(--stack-cover) * 1.3333) / 2));
             box-sizing: border-box;
         }
-        #design-archive:has([data-mode="stack"]) { padding: 0; }
-        #design-archive:has([data-mode="stack"]) .archive-toolbar { min-height: 54px; padding: 6px 14px; }
-        #design-archive:has([data-mode="stack"]) .archive-heading {
+        #design-archive:has(.archive-results[data-mode="stack"]) { padding: 0; }
+        #design-archive:has(.archive-results[data-mode="stack"]) .archive-toolbar { min-height: 54px; padding: 6px 14px; }
+        #design-archive:has(.archive-results[data-mode="stack"]) .archive-heading {
             position: absolute;
             width: 1px;
             height: 1px;
@@ -991,15 +991,15 @@
         @media (max-width: 620px) {
         }
 
-        #design-archive:has([data-mode="board"]) { padding: 0 0 64px; }
-        #design-archive:has([data-mode="board"]) .archive-toolbar {
+        #design-archive:has(.archive-results[data-mode="board"]) { padding: 0 0 64px; }
+        #design-archive:has(.archive-results[data-mode="board"]) .archive-toolbar {
             min-height: 54px;
             box-sizing: border-box;
             padding: 6px 14px;
             background: #17151be8;
             backdrop-filter: blur(12px);
         }
-        #design-archive:has([data-mode="board"]) .archive-heading {
+        #design-archive:has(.archive-results[data-mode="board"]) .archive-heading {
             position: absolute;
             width: 1px;
             height: 1px;
@@ -1049,9 +1049,9 @@
         @media (max-width: 620px) { .archive-results[data-mode="board"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (prefers-reduced-motion: reduce) { .archive-results[data-mode="board"] .archive-card span { transition: none; } }
 
-        html:has(#design-archive.active [data-mode="board"]) { overflow: hidden; }
-        #design-archive:has([data-mode="board"]) { padding: 0; }
-        .archive-viewport:has([data-mode="board"]) {
+        html:has(#design-archive.active .archive-results[data-mode="board"]) { overflow: hidden; }
+        #design-archive:has(.archive-results[data-mode="board"]) { padding: 0; }
+        .archive-viewport:has(.archive-results[data-mode="board"]) {
             position: relative;
             height: max(1px, calc(100dvh - 110px));
             overscroll-behavior: contain;
