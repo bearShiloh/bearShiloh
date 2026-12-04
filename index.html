@@ -768,6 +768,25 @@
             transform: rotate(-12deg);
             pointer-events: none;
         }
+        .illustration-tv__signature {
+            position: absolute;
+            z-index: 22;
+            bottom: 3%;
+            left: max(5%, calc((100% - 1930px) / 2));
+            margin: 0;
+            padding: .1em .52em .24em;
+            border: 2px solid #111;
+            border-radius: 15% 20% 13% 21% / 32% 38% 28% 36%;
+            outline: 3px solid #fff;
+            background: #fff;
+            color: #111;
+            box-shadow: 3px 6px 0 2px #111;
+            font: italic 950 clamp(21px, 3.5vw, 62px)/1 system-ui, sans-serif;
+            letter-spacing: -.055em;
+            transform: rotate(9deg) skewX(-6deg);
+            pointer-events: none;
+        }
+
         .illustration-tv__instructions {
             margin: clamp(95px, 17vh, 175px) auto auto 9vw;
             max-width: min(320px, 80vw);
@@ -951,6 +970,7 @@
                         <button type="button" data-illustration-step="1" aria-label="下一张插画"><span aria-hidden="true">⏭</span></button>
                     </div>
                 </div>
+                <p class="illustration-tv__signature">shiloh</p>
                 <p class="illustration-tv__badge">ILLUSTRATION</p>
                 <div class="illustration-tv__instructions" id="illustration-tv-instructions" popover>悬停图片后滚动缩放，按住图片拖动。拖动画面空白处或按 ← / → 换台。</div>
             </div>
