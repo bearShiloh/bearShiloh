@@ -660,7 +660,7 @@
         .archive-heading { margin: 34px 0 24px; font-size: clamp(32px, 7vw, 94px); line-height: .95; letter-spacing: -.065em; }
         .archive-modes { position: fixed; z-index: 25; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 6px; background: #17151b; color: #f7f2ea; border: 1px solid #f7f2ea45; }
         .archive-results { display: grid; gap: 12px; }
-        .archive-viewport:has([data-mode="board"]) { overflow: hidden; min-height: 58vh; cursor: grab; touch-action: none; }
+        .archive-viewport:has([data-mode="board"]) { overflow: hidden; height: max(330px, calc(100dvh - 110px)); cursor: grab; touch-action: none; }
         .archive-viewport.is-dragging, .archive-viewport.is-dragging * { cursor: grabbing; user-select: none; }
         .archive-results[data-mode="board"] { transform-origin: 0 0; }
         .archive-results[data-mode="grid"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
@@ -868,9 +868,10 @@
 
         function moveBoard(x, y) {
             const limitX = boardViewport.clientWidth * Math.max(.32, boardTarget.zoom - .65);
-            const limitY = boardViewport.clientHeight * Math.max(.38, boardTarget.zoom - .65);
+            const verticalPadding = boardViewport.clientHeight * .38;
+            const overflowY = Math.max(0, archiveResults.offsetHeight * boardTarget.zoom - boardViewport.clientHeight);
             boardTarget.x = Math.max(-limitX, Math.min(limitX, x));
-            boardTarget.y = Math.max(-limitY, Math.min(limitY, y));
+            boardTarget.y = Math.max(-overflowY - verticalPadding, Math.min(verticalPadding, y));
             if (!boardFrame) boardFrame = requestAnimationFrame(drawBoard);
         }
 
@@ -1003,19 +1004,26 @@
                 button.setAttribute('aria-pressed', String(archiveFilter === button.dataset.filter));
                 button.querySelector('sup').textContent = '(' + (all ? items.length : fashion.length) + ')';
             }
-            const stack = archiveResults.dataset.mode === 'stack';
-            const cards = (archiveFilter === 'all' ? items : fashion).map(item => {
-                const card = document.createElement('a');
-                card.className = 'archive-card';
-                card.href = '#detail/design-project/' + encodeURIComponent(item.id);
-                const image = document.createElement('img');
-                image.src = item.image;
-                image.alt = '';
-                image.loading = 'lazy';
-                const title = document.createElement('span');
-                title.textContent = item.title;
-                card.append(image, title);
-                return stack ? makeStackRow(card, item) : card;
+            const mode = archiveResults.dataset.mode;
+            const stack = mode === 'stack';
+            const cards = (archiveFilter === 'all' ? items : fashion).flatMap(item => {
+                const sources = mode === 'board'
+                    ? [...new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])])].filter(Boolean)
+                    : [item.image];
+                return sources.map(source => {
+                    const card = document.createElement('a');
+                    card.className = 'archive-card';
+                    card.href = '#detail/design-project/' + encodeURIComponent(item.id);
+                    card.dataset.source = source;
+                    const image = document.createElement('img');
+                    image.src = source;
+                    image.alt = '';
+                    image.loading = 'lazy';
+                    const title = document.createElement('span');
+                    title.textContent = item.title;
+                    card.append(image, title);
+                    return stack ? makeStackRow(card, item) : card;
+                });
             });
             archiveResults.replaceChildren(...cards);
             if (stack) {
@@ -1757,7 +1765,7 @@
                 if (!images.length) return;
                 event.preventDefault();
                 title.textContent = item.title;
-                index = preview ? Math.max(0, images.indexOf(preview.dataset.source)) : 0;
+                index = Math.max(0, images.indexOf((preview || card).dataset.source));
                 showImage();
                 dialog.showModal();
             });
