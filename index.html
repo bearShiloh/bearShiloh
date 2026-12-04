@@ -663,19 +663,75 @@
         .archive-viewport.is-dragging, .archive-viewport.is-dragging * { cursor: grabbing; user-select: none; }
         .archive-results[data-mode="board"] { transform-origin: 0 0; }
         .archive-results[data-mode="grid"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
-        .archive-results[data-mode="board"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 3vw, 50px); align-items: start; }
-        .archive-results[data-mode="board"] .archive-card:nth-child(3n + 2) { margin-top: 44px; }
-        .archive-results[data-mode="board"] .archive-card:nth-child(3n) { margin-top: 88px; }
         .archive-results[data-mode="stack"] { grid-auto-flow: column; grid-auto-columns: min(75vw, 350px); overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 0 20px; }
         .archive-card { display: block; min-width: 0; text-decoration: none; scroll-snap-align: start; }
         .archive-card img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #312c39; }
         .archive-card span { display: block; padding: 9px 0; font-size: 13px; }
         .archive-card:hover span { text-decoration: underline; }
         @media (max-width: 620px) {
-            .archive-results[data-mode="grid"], .archive-results[data-mode="board"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .archive-results[data-mode="board"] .archive-card:nth-child(n) { margin-top: 0; }
-            .archive-results[data-mode="board"] .archive-card:nth-child(even) { margin-top: 32px; }
+            .archive-results[data-mode="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
+
+        #design-archive:has([data-mode="board"]) { padding: 0 0 64px; }
+        #design-archive:has([data-mode="board"]) .archive-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 4;
+            min-height: 54px;
+            box-sizing: border-box;
+            padding: 6px 14px;
+            background: #17151be8;
+            backdrop-filter: blur(12px);
+        }
+        #design-archive:has([data-mode="board"]) .archive-heading {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .archive-results[data-mode="board"] {
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 2px;
+        }
+        .archive-results[data-mode="board"] .archive-card { position: relative; overflow: hidden; }
+        .archive-results[data-mode="board"] .archive-card img { aspect-ratio: 10 / 13; }
+        .archive-results[data-mode="board"] .archive-card span {
+            position: absolute;
+            inset: auto 0 0;
+            padding: 22px 10px 8px;
+            background: linear-gradient(transparent, #17151bdd);
+            opacity: 0;
+            transition: opacity 160ms ease;
+        }
+        .archive-results[data-mode="board"] .archive-card:is(:hover, :focus-visible) span { opacity: 1; }
+        .archive-modes {
+            box-sizing: border-box;
+            width: 226px;
+            min-height: 43px;
+            gap: 3px;
+            padding: 6px;
+            border-radius: 999px;
+            background: #24202bef;
+            box-shadow: 0 6px 22px #0005;
+            backdrop-filter: blur(12px);
+        }
+        .archive-modes button {
+            flex: 1 1 0;
+            padding: 7px 8px;
+            border: 0;
+            border-radius: 999px;
+            font-size: 11px;
+            letter-spacing: .035em;
+            text-transform: uppercase;
+        }
+        @media (max-width: 1600px) { .archive-results[data-mode="board"] { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+        @media (max-width: 1020px) { .archive-results[data-mode="board"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (max-width: 620px) { .archive-results[data-mode="board"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (prefers-reduced-motion: reduce) { .archive-results[data-mode="board"] .archive-card span { transition: none; } }
     </style>
     <section class="view" id="design-archive" aria-labelledby="archive-title">
         <div class="archive-toolbar">
