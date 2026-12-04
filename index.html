@@ -805,6 +805,23 @@
         .detail-pages:empty { display: none; }
         .is-page-series .visit-btn { display: none; }
     </style>
+    <style>
+        .planning-cover { display: block; color: inherit; text-decoration: none; }
+        .project-lightbox__subtitle:empty { display: none; }
+        .project-lightbox.is-planning-viewer { background: #f2f1ed; color: #191714; }
+        .is-planning-viewer .project-lightbox__header { padding-inline: 24px; }
+        .is-planning-viewer .project-lightbox__heading { text-align: center; min-width: 0; }
+        .is-planning-viewer .project-lightbox__subtitle { margin: 4px 0 0; font: 11px/1.2 system-ui, sans-serif; color: #67615a; }
+        .is-planning-viewer .project-lightbox__image { max-width: 56vw; height: 78dvh; }
+        .is-planning-viewer .project-lightbox__side--prev { --side-position: 22%; }
+        .is-planning-viewer .project-lightbox__side--next { --side-position: 78%; }
+        .is-planning-viewer .project-lightbox__side { width: min(18vw, 420px); height: 40dvh; }
+        .is-planning-viewer .project-lightbox__close { background: #211c18; color: #fff; border-radius: 50%; }
+        .is-planning-viewer .project-lightbox__controls button { background: #eeebe5; border-color: #5d544d55; }
+        @media (max-width: 900px) {
+            .is-planning-viewer .project-lightbox__image { max-width: calc(100vw - 32px); }
+        }
+    </style>
 </head>
 
 <body>
@@ -1642,14 +1659,17 @@
 
             // Grid (no tag, no links, just image + title + desc)
             const items = CATEGORY_ITEMS[catId] || [];
-            document.getElementById('cat-grid').innerHTML = items.map(item => `
-                <div class="cat-card"${catId === 'illustration' ? '' : ` onclick="location.hash='#detail/${catId}/${item.id}'"`}>
+            document.getElementById('cat-grid').innerHTML = items.map(item => {
+                const planning = catId === 'portfolio' && item.images?.length;
+                return `
+                ${planning ? `<a class="cat-card planning-cover" href="#detail/portfolio/${item.id}" data-planning-id="${item.id}">` : `<div class="cat-card"${catId === 'illustration' ? '' : ` onclick="location.hash='#detail/${catId}/${item.id}'"`}>`}
                     <div class="card-img-wrap"><img src="${item.image}" alt="${item.title}" loading="lazy"></div>
                     ${catId === 'illustration' ? '' : catId === 'portfolio'
                         ? `<h3 class="portfolio-card-title">${item.desc}</h3>`
                         : `<h3>${item.title}</h3><p>${item.desc}</p>`}
-                </div>
-            `).join('');
+                ${planning ? '</a>' : '</div>'}
+                `;
+            }).join('');
 
             if (catId === 'illustration') showIllustrationChannel();
 
@@ -2265,7 +2285,7 @@
         </div>
         <header class="project-lightbox__header">
             <output aria-live="polite"></output>
-            <h2 id="project-lightbox-title"></h2>
+            <div class="project-lightbox__heading"><h2 id="project-lightbox-title"></h2><p class="project-lightbox__subtitle"></p></div>
             <form method="dialog"><button class="project-lightbox__close" type="submit" autofocus aria-label="Close gallery">×</button></form>
         </header>
         <div class="project-lightbox__controls">
@@ -2348,6 +2368,20 @@
                 }
             }
 
+            function openProject(item, source, thumbnail, planning) {
+                images = [...new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])])].filter(Boolean);
+                if (!images.length) return;
+                dialog.classList.toggle('is-planning-viewer', planning);
+                title.textContent = item.title;
+                dialog.querySelector('.project-lightbox__subtitle').textContent = planning ? item.tag || '' : '';
+                index = Math.max(0, images.indexOf(source));
+                origin = thumbnail;
+                originIndex = index;
+                showImage();
+                dialog.showModal();
+                if (!reduced.matches) main.animate([thumbnailPose(origin), centered], timing);
+            }
+
             archiveResults.addEventListener('click', event => {
                 if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 const preview = event.target.closest('.stack-gallery__preview');
@@ -2356,16 +2390,19 @@
                 const id = decodeURIComponent(card.hash.split('/').pop());
                 const item = CATEGORY_ITEMS['design-project'].find(project => project.id === id);
                 if (!item) return;
-                images = [...new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])])].filter(Boolean);
-                if (!images.length) return;
                 event.preventDefault();
-                title.textContent = item.title;
-                index = Math.max(0, images.indexOf((preview || card).dataset.source));
-                origin = (preview || card).querySelector('img');
-                originIndex = index;
-                showImage();
-                dialog.showModal();
-                if (!reduced.matches) main.animate([thumbnailPose(origin), centered], timing);
+                const target = preview || card;
+                openProject(item, target.dataset.source, target.querySelector('img'), false);
+            });
+
+            illustrationGrid.addEventListener('click', event => {
+                if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                const card = event.target.closest('a[data-planning-id]');
+                if (!card) return;
+                const item = CATEGORY_ITEMS.portfolio.find(project => project.id === card.dataset.planningId);
+                if (!item?.images?.length) return;
+                event.preventDefault();
+                openProject(item, item.image, card.querySelector('img'), true);
             });
 
             for (const button of dialog.querySelectorAll('[data-step]')) {
