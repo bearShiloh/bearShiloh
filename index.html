@@ -1105,6 +1105,10 @@
             clearBoardTiles();
             if (mode === 'board') {
                 boardCards = cards;
+                for (let i = boardCards.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [boardCards[i], boardCards[j]] = [boardCards[j], boardCards[i]];
+                }
                 archiveResults.replaceChildren();
                 archiveResults.tabIndex = 0;
                 renderBoardTiles();
