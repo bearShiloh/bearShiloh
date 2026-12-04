@@ -659,6 +659,9 @@
         .archive-heading { margin: 34px 0 24px; font-size: clamp(32px, 7vw, 94px); line-height: .95; letter-spacing: -.065em; }
         .archive-modes { position: fixed; z-index: 25; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 6px; background: #17151b; color: #f7f2ea; border: 1px solid #f7f2ea45; }
         .archive-results { display: grid; gap: 12px; }
+        .archive-viewport:has([data-mode="board"]) { overflow: hidden; min-height: 58vh; cursor: grab; touch-action: none; }
+        .archive-viewport.is-dragging, .archive-viewport.is-dragging * { cursor: grabbing; user-select: none; }
+        .archive-results[data-mode="board"] { transform-origin: 0 0; }
         .archive-results[data-mode="grid"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
         .archive-results[data-mode="board"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 3vw, 50px); align-items: start; }
         .archive-results[data-mode="board"] .archive-card:nth-child(3n + 2) { margin-top: 44px; }
@@ -683,7 +686,7 @@
             <a href="#home">SHILOH</a>
         </div>
         <h1 class="archive-heading" id="archive-title">Design Project</h1>
-        <div class="archive-results" id="archive-results" data-mode="board"></div>
+        <div class="archive-viewport"><div class="archive-results" id="archive-results" data-mode="board"></div></div>
         <div class="archive-modes" role="group" aria-label="浏览模式">
             <button type="button" data-mode="board" aria-pressed="true">Board</button>
             <button type="button" data-mode="stack" aria-pressed="false">Stack</button>
@@ -704,6 +707,114 @@
         const archiveFilters = [...archive.querySelectorAll('[data-filter]')];
         const archiveModes = [...archive.querySelectorAll('button[data-mode]')];
         let archiveFilter = 'all';
+
+        const boardMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        const boardViewport = archiveResults.parentElement;
+        const boardCamera = { x: 0, y: 0, zoom: 1 };
+        const boardTarget = { ...boardCamera };
+        let boardFrame = 0;
+        let boardDrag = null;
+        let suppressBoardClick = false;
+
+        function boardIsActive() {
+            return archive.classList.contains('active') && archiveResults.dataset.mode === 'board';
+        }
+
+        function drawBoard() {
+            boardFrame = 0;
+            const easing = boardMotion.matches || boardDrag?.moved ? 1 : .14;
+            let moving = false;
+            for (const key of ['x', 'y', 'zoom']) {
+                const difference = boardTarget[key] - boardCamera[key];
+                boardCamera[key] = Math.abs(difference) < .001 ? boardTarget[key] : boardCamera[key] + difference * easing;
+                moving ||= boardCamera[key] !== boardTarget[key];
+            }
+            archiveResults.style.transform =
+                'translate3d(' + boardCamera.x + 'px,' + boardCamera.y + 'px,0) scale(' + boardCamera.zoom + ')';
+            if (moving) boardFrame = requestAnimationFrame(drawBoard);
+        }
+
+        function moveBoard(x, y) {
+            const limitX = boardViewport.clientWidth * Math.max(.32, boardTarget.zoom - .65);
+            const limitY = boardViewport.clientHeight * Math.max(.38, boardTarget.zoom - .65);
+            boardTarget.x = Math.max(-limitX, Math.min(limitX, x));
+            boardTarget.y = Math.max(-limitY, Math.min(limitY, y));
+            if (!boardFrame) boardFrame = requestAnimationFrame(drawBoard);
+        }
+
+        function resetBoard() {
+            if (boardFrame) cancelAnimationFrame(boardFrame);
+            boardFrame = 0;
+            boardDrag = null;
+            boardViewport.classList.remove('is-dragging');
+            Object.assign(boardTarget, { x: 0, y: 0, zoom: 1 });
+            Object.assign(boardCamera, boardTarget);
+            archiveResults.style.removeProperty('transform');
+        }
+
+        boardViewport.addEventListener('pointerdown', event => {
+            if (!boardIsActive() || !event.isPrimary || event.button !== 0) return;
+            suppressBoardClick = false;
+            boardDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, vx: 0, vy: 0, moved: false };
+        });
+
+        window.addEventListener('pointermove', event => {
+            if (!boardDrag || event.pointerId !== boardDrag.id) return;
+            const dx = event.clientX - boardDrag.x;
+            const dy = event.clientY - boardDrag.y;
+            if (!boardDrag.moved && Math.hypot(dx, dy) < 5) return;
+            if (!boardDrag.moved) {
+                boardDrag.moved = true;
+                boardViewport.setPointerCapture(event.pointerId);
+                boardViewport.classList.add('is-dragging');
+            }
+            const elapsed = Math.max(8, event.timeStamp - boardDrag.time);
+            Object.assign(boardDrag, {
+                x: event.clientX, y: event.clientY, time: event.timeStamp,
+                vx: dx / elapsed, vy: dy / elapsed
+            });
+            moveBoard(boardTarget.x + dx, boardTarget.y + dy);
+        });
+
+        function releaseBoard(event) {
+            if (!boardDrag || event.pointerId !== boardDrag.id) return;
+            const drag = boardDrag;
+            boardDrag = null;
+            boardViewport.classList.remove('is-dragging');
+            suppressBoardClick = drag.moved;
+            if (drag.moved && !boardMotion.matches && event.type === 'pointerup' && event.timeStamp - drag.time < 70) {
+                moveBoard(boardTarget.x + drag.vx * 105, boardTarget.y + drag.vy * 105);
+            }
+        }
+        window.addEventListener('pointerup', releaseBoard);
+        window.addEventListener('pointercancel', releaseBoard);
+        boardViewport.addEventListener('dragstart', event => { if (boardIsActive()) event.preventDefault(); });
+        boardViewport.addEventListener('click', event => {
+            if (suppressBoardClick && event.detail !== 0) {
+                event.preventDefault();
+                event.stopPropagation();
+                suppressBoardClick = false;
+            }
+        }, true);
+
+        boardViewport.addEventListener('wheel', event => {
+            if (!boardIsActive()) return;
+            event.preventDefault();
+            const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? boardViewport.clientHeight : 1;
+            if (!event.ctrlKey) {
+                moveBoard(boardTarget.x - event.deltaX * units, boardTarget.y - event.deltaY * units);
+                return;
+            }
+            const bounds = boardViewport.getBoundingClientRect();
+            const x = event.clientX - bounds.left;
+            const y = event.clientY - bounds.top;
+            const next = Math.max(.4, Math.min(2, boardTarget.zoom * Math.exp(-.01 * event.deltaY * units)));
+            const scale = next / boardTarget.zoom;
+            boardTarget.zoom = next;
+            moveBoard(x - (x - boardTarget.x) * scale, y - (y - boardTarget.y) * scale);
+        }, { passive: false });
+
+
 
         function renderArchive(routeFilter) {
             if (routeFilter === 'fashion' || routeFilter === 'all') archiveFilter = routeFilter;
@@ -735,6 +846,7 @@
         }
         for (const button of archiveModes) {
             button.addEventListener('click', () => {
+                if (archiveResults.dataset.mode !== button.dataset.mode) resetBoard();
                 archiveResults.dataset.mode = button.dataset.mode;
                 archiveResults.scrollLeft = 0;
                 for (const mode of archiveModes) mode.setAttribute('aria-pressed', String(mode === button));
@@ -746,6 +858,7 @@
             const route = parts[0] || 'home';
             Object.values(views).forEach(v => v.classList.remove('active'));
             archive.classList.remove('active');
+            resetBoard();
 
             if (route === 'home') {
                 views.home.classList.add('active');
