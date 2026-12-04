@@ -237,6 +237,11 @@
             margin: 12px 0 4px;
         }
 
+        .cat-card h3.portfolio-card-title {
+            color: #000;
+            font-weight: 700;
+        }
+
         .cat-card p {
             font-size: 12px;
             opacity: .7;
@@ -1223,8 +1228,9 @@
             document.getElementById('cat-grid').innerHTML = items.map(item => `
                 <div class="cat-card" onclick="location.hash='#detail/${catId}/${item.id}'">
                     <div class="card-img-wrap"><img src="${item.image}" alt="${item.title}" loading="lazy"></div>
-                    ${catId === 'portfolio' ? '' : `<h3>${item.title}</h3>`}
-                    <p>${item.desc}</p>
+                    ${catId === 'portfolio'
+                        ? `<h3 class="portfolio-card-title">${item.desc}</h3>`
+                        : `<h3>${item.title}</h3><p>${item.desc}</p>`}
                 </div>
             `).join('');
 
