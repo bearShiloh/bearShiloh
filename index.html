@@ -1223,7 +1223,7 @@
             document.getElementById('cat-grid').innerHTML = items.map(item => `
                 <div class="cat-card" onclick="location.hash='#detail/${catId}/${item.id}'">
                     <div class="card-img-wrap"><img src="${item.image}" alt="${item.title}" loading="lazy"></div>
-                    <h3>${item.title}</h3>
+                    ${catId === 'portfolio' ? '' : `<h3>${item.title}</h3>`}
                     <p>${item.desc}</p>
                 </div>
             `).join('');
