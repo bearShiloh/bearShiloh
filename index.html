@@ -1063,6 +1063,9 @@
             background: transparent;
             cursor: pointer;
         }
+        .resume-printer { position: relative; min-height: 0; }
+        .resume-printer--3d .resume-printer__model { display: none; }
+        .resume-printer canvas { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; }
         .resume-printer__model {
             position: relative;
             display: block;
@@ -1153,7 +1156,7 @@
             </button>
             <div class="resume-drawer__caption">
                 <p id="resume-printer-status" role="status">点击打印机预览出纸 · Click the printer</p>
-                <a id="resume-drawer-link" href="#category/resume">查看履历 · View résumé</a>
+                <a id="resume-drawer-link" href="./Shiloh-CV.pdf" download="Shiloh-CV.pdf">Grab the PDF</a>
             </div>
         </div>
     </dialog>
@@ -1173,24 +1176,13 @@
                 status.textContent = '出纸预览完成 · Paper preview complete';
             }
 
-            printer.addEventListener('click', () => {
-                if (drawer.classList.contains('is-printing')) return;
-                drawer.classList.remove('has-paper');
-                status.textContent = '正在出纸… · Feeding paper…';
-                if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    finishPreview();
-                    return;
-                }
-                drawer.classList.add('is-printing');
-            });
-            paper.addEventListener('animationend', finishPreview);
             drawer.addEventListener('close', () => {
                 drawer.classList.remove('is-printing', 'has-paper');
                 status.textContent = '点击打印机预览出纸 · Click the printer';
             });
 
             tab.addEventListener('click', () => drawer.showModal());
-            resumeLink.addEventListener('click', () => drawer.close());
+            
             drawer.addEventListener('close', () => tab.focus({ preventScroll: true }));
             drawer.addEventListener('click', event => {
                 if (event.target !== drawer) return;
@@ -1202,6 +1194,6 @@
             });
         })();
     </script>
-</body>
+<script type="module" src="./resume-printer.js"></script></body>
 
 </html>
