@@ -1317,7 +1317,14 @@
         const ctx = canvas.getContext('2d');
         let W, H, dpr, offsetX = 0, offsetY = 0, velX = 0, velY = 0;
         let isDragging = false, lastMX = 0, lastMY = 0, currentWarp = 0;
-        let galleryImages = [];
+        const gallerySources = [...new Set((CATEGORY_ITEMS['design-project'] || []).flatMap(project =>
+            [project.image, ...(Array.isArray(project.images) ? project.images : [])]
+        ).filter(Boolean))];
+        for (let i = gallerySources.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [gallerySources[i], gallerySources[j]] = [gallerySources[j], gallerySources[i]];
+        }
+        const galleryImages = new Map();
 
         function resizeCanvas() {
             dpr = window.devicePixelRatio || 1;
@@ -1328,14 +1335,22 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        function loadGalleryImages() {
-            GALLERY_IMAGES.forEach(src => {
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                img.onload = () => { img._mc = {}; };
-                img.src = src;
-                galleryImages.push(img);
-            });
+        function getGalleryImage(row, column) {
+            if (!gallerySources.length) return;
+            const position = row * 7 + column * 13;
+            const length = gallerySources.length;
+            const source = gallerySources[((position % length) + length) % length];
+            let image = galleryImages.get(source);
+            if (image) {
+                galleryImages.delete(source);
+            } else {
+                image = new Image();
+                image.decoding = 'async';
+                image.src = source;
+            }
+            galleryImages.set(source, image);
+            if (galleryImages.size > 72) galleryImages.delete(galleryImages.keys().next().value);
+            return image;
         }
 
         function getMosaic(img, level) {
@@ -1388,7 +1403,7 @@
                     let level = 0;
                     if (dist > C.mosaicStartRadius) level = Math.round(((dist - C.mosaicStartRadius) / (C.fadeOutRadius - C.mosaicStartRadius)) * C.mosaicLevels);
 
-                    const img = galleryImages[((Math.abs(r * 7 + c * 13)) % galleryImages.length)];
+                    const img = getGalleryImage(r, c);
                     if (!img || !img.complete || !img.naturalWidth) continue;
 
                     ctx.save();
@@ -1436,7 +1451,6 @@
         // ============================================================
         initHome();
         initMenu();
-        loadGalleryImages();
         galleryLoop();
         navigate(location.hash || '#home');
     </script>
