@@ -78,24 +78,6 @@ const CATEGORIES = [
         color: '#27ae60',        // 绿色
         textColor: '#fff',
     },
-    {
-        id: 'resume',
-        en: 'Resume',
-        zh: '履历',
-        navLabel: 'Resume/履历', // 底部大导航显示的文字
-        heroTitle: 'Resume',
-        color: '#e67e22',        // 橙色
-        textColor: '#fff',
-    },
-    {
-        id: 'stylist',
-        en: 'Stylist',
-        zh: '时尚造型',
-        navLabel: 'Stylist/时尚造型', // 底部大导航显示的文字
-        heroTitle: 'Stylist',
-        color: '#e84393',        // 粉色
-        textColor: '#fff',
-    },
 ];
 
 // ===== 各分类下的作品条目 =====
@@ -116,16 +98,6 @@ const CATEGORY_ITEMS = {
         { id: '2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
         { id: '3', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
     ],
-    'resume': [
-        { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
-        { id: '2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
-        { id: '3', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
-    ],
-    'stylist': [
-        { id: '1', title: 'Placeholder Title3', desc: 'desc3', image: './demoimg3.jpg', link: '#' },
-        { id: '2', title: 'Placeholder Title2', desc: 'desc2', image: './demoimg2.jpg', link: '#' },
-        { id: '3', title: 'Placeholder Title1', desc: 'desc1', image: './demoimg.jpg', link: '#', },
-    ],
 };
 
 // ===== 顶部导航（首页用） =====
@@ -133,6 +105,4 @@ const TOP_NAV = [
     { en: 'Design Project', zh: '时尚作品集', category: 'design-project' },
     { en: 'Portfolio', zh: '设计企划', category: 'portfolio' },
     { en: 'Illustration', zh: '时尚插画', category: 'illustration' },
-    { en: 'Resume', zh: '履历', category: 'resume' },
-    { en: 'Stylist', zh: '时尚造型', category: 'stylist' },
 ];
