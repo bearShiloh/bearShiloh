@@ -1583,6 +1583,209 @@
             });
         })();
     </script>
-<script type="module" src="./resume-printer.js"></script></body>
+<script type="module" src="./resume-printer.js"></script>    <style>
+        .project-lightbox {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            max-width: none;
+            max-height: none;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            overflow: hidden;
+            background: #17151b;
+            color: #f7f2ea;
+        }
+        html:has(.project-lightbox[open]) { overflow: hidden; }
+        .project-lightbox[open] { animation: project-reveal 360ms cubic-bezier(.22, 1, .36, 1) both; }
+        .project-lightbox__header {
+            position: absolute;
+            z-index: 2;
+            inset: 0 0 auto;
+            min-height: 65px;
+            display: grid;
+            grid-template-columns: 1fr minmax(0, 2fr) 1fr;
+            align-items: center;
+            padding: 0 16px;
+            gap: 10px;
+        }
+        .project-lightbox__header h2 {
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font: 650 12px/1.5 system-ui, sans-serif;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .project-lightbox__header form { justify-self: end; }
+        .project-lightbox__header output { font: 600 11px/1 system-ui, sans-serif; }
+        .project-lightbox button {
+            border: 1px solid #f7f2ea55;
+            background: #24202b;
+            color: inherit;
+            cursor: pointer;
+        }
+        .project-lightbox__close {
+            justify-self: end;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border-radius: 8px;
+            font-size: 22px;
+        }
+        .project-lightbox__stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            touch-action: pan-y;
+            user-select: none;
+            perspective: 1000px;
+        }
+        .project-lightbox__image {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            display: block;
+            transform: translate(-50%, -50%);
+            max-width: 50vw;
+            width: auto;
+            height: 78dvh;
+            object-fit: contain;
+            pointer-events: none;
+        }
+        .project-lightbox__side {
+            position: absolute;
+            top: 50%;
+            left: var(--side-position);
+            width: min(21vw, 420px);
+            height: 39dvh;
+            padding: 0;
+            transform: translate(-50%, -50%) rotateY(var(--side-angle));
+            border: 0 !important;
+            background: transparent !important;
+        }
+        .project-lightbox__side img { width: 100%; height: 100%; object-fit: contain; filter: brightness(.86); }
+        .project-lightbox__side--prev { --side-position: 24%; --side-angle: 19deg; }
+        .project-lightbox__side--next { --side-position: 76%; --side-angle: -19deg; }
+        .project-lightbox__controls {
+            position: absolute;
+            inset: auto 0 max(20px, env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+        .project-lightbox__controls[hidden] { display: none; }
+        .project-lightbox__controls button { border-radius: 999px; min-width: 80px; height: 33px; }
+        @keyframes project-reveal { from { opacity: 0; transform: scale(.98); } }
+        @media (max-width: 900px) {
+            .project-lightbox__image { max-width: calc(100vw - 32px); max-height: calc(100dvh - 128px); }
+            .project-lightbox button.project-lightbox__side { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { .project-lightbox[open] { animation: none; } }
+    </style>
+    <dialog class="project-lightbox" id="project-lightbox" aria-labelledby="project-lightbox-title">
+        <div class="project-lightbox__stage">
+            <button type="button" class="project-lightbox__side project-lightbox__side--prev" data-step="-1" aria-label="Previous image"><img alt=""></button>
+            <img class="project-lightbox__image" alt="" draggable="false">
+            <button type="button" class="project-lightbox__side project-lightbox__side--next" data-step="1" aria-label="Next image"><img alt=""></button>
+        </div>
+        <header class="project-lightbox__header">
+            <output aria-live="polite"></output>
+            <h2 id="project-lightbox-title"></h2>
+            <form method="dialog"><button class="project-lightbox__close" type="submit" autofocus aria-label="Close gallery">×</button></form>
+        </header>
+        <div class="project-lightbox__controls">
+            <button type="button" data-step="-1">Prev</button>
+            <button type="button" data-step="1">Next</button>
+        </div>
+    </dialog>
+    <script>
+        (() => {
+            const dialog = document.getElementById('project-lightbox');
+            const main = dialog.querySelector('.project-lightbox__image');
+            const stage = dialog.querySelector('.project-lightbox__stage');
+            const title = dialog.querySelector('h2');
+            const counter = dialog.querySelector('output');
+            const controls = dialog.querySelector('.project-lightbox__controls');
+            const previous = dialog.querySelector('.project-lightbox__side--prev');
+            const next = dialog.querySelector('.project-lightbox__side--next');
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+            let images = [];
+            let index = 0;
+            let pointer = null;
+            let lastWheel = 0;
+
+            function showImage(step = 0) {
+                index = (index + step + images.length) % images.length;
+                main.src = images[index];
+                main.alt = title.textContent + ' — ' + (index + 1);
+                counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(images.length).padStart(2, '0');
+                controls.hidden = previous.hidden = next.hidden = images.length < 2;
+                if (images.length > 1) {
+                    previous.querySelector('img').src = images[(index - 1 + images.length) % images.length];
+                    next.querySelector('img').src = images[(index + 1) % images.length];
+                }
+                if (step && !reduced.matches) {
+                    main.getAnimations().forEach(animation => animation.cancel());
+                    main.animate([
+                        { transform: 'translate(-50%, -50%) translateX(' + (step * 14) + 'vw) scale(.72)', opacity: .55 },
+                        { transform: 'translate(-50%, -50%)', opacity: 1 }
+                    ], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+                }
+            }
+
+            archiveResults.addEventListener('click', event => {
+                if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                const card = event.target.closest('.archive-card');
+                if (!card) return;
+                const id = decodeURIComponent(card.hash.split('/').pop());
+                const item = CATEGORY_ITEMS['design-project'].find(project => project.id === id);
+                if (!item) return;
+                images = [...new Set([item.image, ...(Array.isArray(item.images) ? item.images : [])])].filter(Boolean);
+                if (!images.length) return;
+                event.preventDefault();
+                title.textContent = item.title;
+                index = 0;
+                showImage();
+                dialog.showModal();
+            });
+
+            for (const button of dialog.querySelectorAll('[data-step]')) {
+                button.addEventListener('click', () => showImage(Number(button.dataset.step)));
+            }
+            dialog.addEventListener('keydown', event => {
+                if (images.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+                event.preventDefault();
+                showImage(event.key === 'ArrowRight' ? 1 : -1);
+            });
+            stage.addEventListener('pointerdown', event => {
+                if (images.length > 1 && event.isPrimary && !event.target.closest('button')) {
+                    pointer = { id: event.pointerId, x: event.clientX };
+                    stage.setPointerCapture(event.pointerId);
+                }
+            });
+            stage.addEventListener('pointerup', event => {
+                if (pointer?.id !== event.pointerId) return;
+                const distance = event.clientX - pointer.x;
+                pointer = null;
+                if (Math.abs(distance) > 40) showImage(distance < 0 ? 1 : -1);
+            });
+            stage.addEventListener('pointercancel', () => { pointer = null; });
+            stage.addEventListener('wheel', event => {
+                if (images.length < 2 || event.ctrlKey) return;
+                event.preventDefault();
+                const now = performance.now();
+                const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+                if (Math.abs(delta) < 10 || now - lastWheel < 380) return;
+                lastWheel = now;
+                showImage(Math.sign(delta));
+            }, { passive: false });
+        })();
+    </script>
+</body>
 
 </html>
