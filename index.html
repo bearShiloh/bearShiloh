@@ -849,7 +849,7 @@
             width: 66%;
             height: auto;
             image-rendering: pixelated;
-            filter: drop-shadow(0 0 3px #c4e8a488);
+            filter: drop-shadow(0 0 3px #E3749988);
             animation: player-prompt-blink 1.5s steps(1, end) infinite;
         }
         @keyframes player-prompt-blink { 0%, 70% { opacity: 1; } 71%, 100% { opacity: .16; } }
@@ -1642,7 +1642,7 @@
             ['000010000000','000010000000','000011111100','000010000000','001111111000','001000001000','001000001000','001111111000','000000000000','010010010010','100010010001','100000000001'],
             ['000001000000','000001000000','001111111100','000001000000','000001000000','011111111110','000001000000','000001000000','001001001000','001001001000','001111111000','000000000000']
         ];
-        playerPromptContext.fillStyle = '#c4e8a4';
+        playerPromptContext.fillStyle = '#E37499';
         playerPromptGlyphs.forEach((glyph, index) => {
             glyph.forEach((row, y) => {
                 [...row].forEach((dot, x) => {
