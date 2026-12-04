@@ -649,7 +649,48 @@
         <div class="bottom-nav" id="detail-bottomnav"></div>
     </div>
 
-    <script src="config.js?v=43f997c"></script>
+    <style>
+        #design-archive { min-height: 100dvh; background: #17151b; color: #f7f2ea; padding: 22px clamp(16px, 4vw, 62px) 110px; }
+        .archive-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+        .archive-toolbar a, .archive-card { color: inherit; }
+        .archive-filters, .archive-modes { display: flex; gap: 7px; }
+        .archive-filters button, .archive-modes button { cursor: pointer; font: 650 13px/1 system-ui, sans-serif; padding: 10px 14px; background: transparent; color: inherit; border: 1px solid #f7f2ea45; }
+        .archive-filters button[aria-pressed="true"], .archive-modes button[aria-pressed="true"] { background: #eec7ff; border-color: #eec7ff; color: #17151b; }
+        .archive-heading { margin: 34px 0 24px; font-size: clamp(32px, 7vw, 94px); line-height: .95; letter-spacing: -.065em; }
+        .archive-modes { position: fixed; z-index: 25; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 6px; background: #17151b; color: #f7f2ea; border: 1px solid #f7f2ea45; }
+        .archive-results { display: grid; gap: 12px; }
+        .archive-results[data-mode="grid"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+        .archive-results[data-mode="board"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 3vw, 50px); align-items: start; }
+        .archive-results[data-mode="board"] .archive-card:nth-child(3n + 2) { margin-top: 44px; }
+        .archive-results[data-mode="board"] .archive-card:nth-child(3n) { margin-top: 88px; }
+        .archive-results[data-mode="stack"] { grid-auto-flow: column; grid-auto-columns: min(75vw, 350px); overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 0 20px; }
+        .archive-card { display: block; min-width: 0; text-decoration: none; scroll-snap-align: start; }
+        .archive-card img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #312c39; }
+        .archive-card span { display: block; padding: 9px 0; font-size: 13px; }
+        .archive-card:hover span { text-decoration: underline; }
+        @media (max-width: 620px) {
+            .archive-results[data-mode="grid"], .archive-results[data-mode="board"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .archive-results[data-mode="board"] .archive-card:nth-child(n) { margin-top: 0; }
+            .archive-results[data-mode="board"] .archive-card:nth-child(even) { margin-top: 32px; }
+        }
+    </style>
+    <section class="view" id="design-archive" aria-labelledby="archive-title">
+        <div class="archive-toolbar">
+            <div class="archive-filters" role="group" aria-label="项目筛选">
+                <button type="button" data-filter="all" aria-pressed="true">All <sup></sup></button>
+                <button type="button" data-filter="fashion" aria-pressed="false">Fashion <sup></sup></button>
+            </div>
+            <a href="#home">SHILOH</a>
+        </div>
+        <h1 class="archive-heading" id="archive-title">Design Project</h1>
+        <div class="archive-results" id="archive-results" data-mode="board"></div>
+        <div class="archive-modes" role="group" aria-label="浏览模式">
+            <button type="button" data-mode="board" aria-pressed="true">Board</button>
+            <button type="button" data-mode="stack" aria-pressed="false">Stack</button>
+            <button type="button" data-mode="grid" aria-pressed="false">Grid</button>
+        </div>
+    </section>
+    <script src="config.js?v=87598d7"></script>
     <script>
         // ============================================================
         //  ROUTER
@@ -658,15 +699,63 @@
         let currentView = 'home';
         let galleryRunning = true;
 
+        const archive = document.getElementById('design-archive');
+        const archiveResults = document.getElementById('archive-results');
+        const archiveFilters = [...archive.querySelectorAll('[data-filter]')];
+        const archiveModes = [...archive.querySelectorAll('button[data-mode]')];
+        let archiveFilter = 'all';
+
+        function renderArchive(routeFilter) {
+            if (routeFilter === 'fashion' || routeFilter === 'all') archiveFilter = routeFilter;
+            const items = CATEGORY_ITEMS['design-project'] || [];
+            const fashion = items.filter(item => item.tag?.toLowerCase() === 'fashion');
+            for (const button of archiveFilters) {
+                const all = button.dataset.filter === 'all';
+                button.setAttribute('aria-pressed', String(archiveFilter === button.dataset.filter));
+                button.querySelector('sup').textContent = '(' + (all ? items.length : fashion.length) + ')';
+            }
+            const cards = (archiveFilter === 'all' ? items : fashion).map(item => {
+                const card = document.createElement('a');
+                card.className = 'archive-card';
+                card.href = '#detail/design-project/' + encodeURIComponent(item.id);
+                const image = document.createElement('img');
+                image.src = item.image;
+                image.alt = '';
+                image.loading = 'lazy';
+                const title = document.createElement('span');
+                title.textContent = item.title;
+                card.append(image, title);
+                return card;
+            });
+            archiveResults.replaceChildren(...cards);
+        }
+
+        for (const button of archiveFilters) {
+            button.addEventListener('click', () => renderArchive(button.dataset.filter));
+        }
+        for (const button of archiveModes) {
+            button.addEventListener('click', () => {
+                archiveResults.dataset.mode = button.dataset.mode;
+                archiveResults.scrollLeft = 0;
+                for (const mode of archiveModes) mode.setAttribute('aria-pressed', String(mode === button));
+            });
+        }
+
         function navigate(hash) {
             const parts = hash.replace('#', '').split('/');
             const route = parts[0] || 'home';
             Object.values(views).forEach(v => v.classList.remove('active'));
+            archive.classList.remove('active');
 
             if (route === 'home') {
                 views.home.classList.add('active');
                 currentView = 'home';
                 galleryRunning = true;
+            } else if (route === 'category' && parts[1] === 'design-project') {
+                archive.classList.add('active');
+                currentView = 'archive';
+                galleryRunning = false;
+                renderArchive(parts[2]);
             } else if (route === 'category') {
                 views.category.classList.add('active');
                 currentView = 'category';
