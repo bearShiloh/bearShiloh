@@ -952,32 +952,63 @@
             position: fixed;
             z-index: 30;
             inset: 32% 0 auto auto;
-            padding: 10px 8px 10px 12px;
+            padding: 0;
             border: 0;
-            border-radius: 8px 0 0 8px;
-            background: #201e23;
+            background: transparent;
             cursor: pointer;
+            filter: drop-shadow(-4px 6px 9px rgb(0 0 0 / 25%));
+        }
+        .resume-tab:focus-visible {
+            outline: 2px solid #be2922;
+            outline-offset: 4px;
         }
         .resume-tab__paper {
-            display: grid;
-            place-content: center;
-            gap: 5px;
-            width: 42px;
-            height: 54px;
-            color: #201e23;
-            background: #fff8ef;
-            clip-path: polygon(0 0, 76% 0, 100% 19%, 100% 100%, 0 100%);
-            font: bold 16px/1 system-ui, sans-serif;
-            transform: rotate(-8deg);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            box-sizing: border-box;
+            width: 65px;
+            height: 84px;
+            padding: 9px 10px;
+            gap: 2px;
+            color: #181818;
+            background: linear-gradient(140deg, #fff 55%, #eeede9);
+            border: 1px solid #e8e7e4;
+            border-radius: 4px 0 0 0;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 27% 100%, 0 81%);
+            font: 900 18px/1 system-ui, sans-serif;
+            letter-spacing: -.06em;
+            transform: rotate(-4deg) translateX(2px);
             transition: transform 220ms ease;
         }
-        .resume-tab__paper::after {
+        .resume-tab__mark {
+            color: #bc251c;
+            font: 900 15px/1 system-ui, sans-serif;
+            text-shadow: 0 1px #fecac1;
+        }
+        .resume-tab__paper::before {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 18px;
+            height: 16px;
             content: "";
-            height: 6px;
-            border-block: 1px solid #b27648;
+            background: linear-gradient(135deg, #d8d7d3, #fff 75%);
+        }
+        .resume-tab__paper::after {
+            width: 34px;
+            height: 17px;
+            margin-top: 4px;
+            content: "";
+            background:
+                linear-gradient(#d9d8d4, #d9d8d4) 0 1px / 100% 2px,
+                linear-gradient(#d9d8d4, #d9d8d4) 0 7px / 76% 2px,
+                linear-gradient(#d9d8d4, #d9d8d4) 0 13px / 88% 2px;
+            background-repeat: no-repeat;
         }
         .resume-tab:hover .resume-tab__paper,
-        .resume-tab:focus-visible .resume-tab__paper { transform: translateX(-3px) rotate(0); }
+        .resume-tab:focus-visible .resume-tab__paper { transform: translateX(-5px) rotate(0); }
 
         .resume-drawer {
             position: fixed;
@@ -1021,7 +1052,7 @@
     </style>
     <button class="resume-tab" id="resume-tab" type="button"
         aria-label="打开履历 · Open résumé" aria-haspopup="dialog" aria-controls="resume-drawer">
-        <span class="resume-tab__paper" aria-hidden="true">CV</span>
+        <span class="resume-tab__paper" aria-hidden="true"><span class="resume-tab__mark">✱</span>CV</span>
     </button>
     <dialog class="resume-drawer" id="resume-drawer" aria-labelledby="resume-drawer-title">
         <form method="dialog">
