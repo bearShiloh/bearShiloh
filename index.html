@@ -1015,38 +1015,122 @@
             inset: 0 0 0 auto;
             margin: 0;
             box-sizing: border-box;
-            width: min(390px, 100%);
+            width: min(560px, 100%);
             max-width: none;
-            height: 100%;
+            height: 100dvh;
             max-height: none;
-            padding: 28px;
+            padding: 0;
             border: 0;
-            background: #fff8ef;
-            color: #201e23;
+            background: #f8f8f6;
+            color: #171615;
+            box-shadow: -22px 0 48px rgb(0 0 0 / 18%);
         }
-        .resume-drawer[open] { animation: resume-slide-in 260ms ease-out; }
-        .resume-drawer::backdrop { background: rgb(25 20 25 / 48%); }
-        .resume-drawer form { display: flex; justify-content: flex-end; }
-        .resume-drawer button, .resume-drawer a {
-            display: inline-block;
-            padding: 10px 14px;
-            border: 1px solid currentColor;
-            background: transparent;
-            color: inherit;
-            font: inherit;
+        html:has(.resume-drawer[open]) { overflow: hidden; }
+        .resume-drawer[open] { animation: resume-slide-in 450ms cubic-bezier(.16, 1, .3, 1) both; }
+        .resume-drawer::backdrop {
+            background: rgb(17 17 17 / 28%);
+            animation: resume-fade 450ms ease both;
+        }
+        .resume-drawer__inner {
+            position: relative;
+            display: grid;
+            grid-template-rows: minmax(250px, 1fr) auto;
+            box-sizing: border-box;
+            min-height: 100%;
+            padding: 64px 0 0;
+        }
+        .resume-drawer__inner > form { position: absolute; inset: 0 0 auto; }
+        .resume-drawer__close {
+            position: absolute;
+            z-index: 2;
+            top: 16px;
+            right: 16px;
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 50%;
+            background: #171615;
+            color: white;
+            font: 26px/1 system-ui, sans-serif;
             cursor: pointer;
         }
-        .resume-drawer h2 { margin: 32px 0 20px; }
-        @keyframes resume-slide-in {
-            from { transform: translateX(100%); }
-            to { transform: translateX(0); }
+        .resume-printer {
+            display: grid;
+            place-items: center;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
         }
+        .resume-printer__model {
+            position: relative;
+            display: block;
+            width: min(74%, 325px);
+            aspect-ratio: 2.2;
+            border-radius: 12px 12px 19px 19px;
+            background: linear-gradient(#dedbd4 0 21%, #f2efe8 23% 68%, #bdbab3 70% 100%);
+            box-shadow: inset 0 1px 2px #fff, 0 20px 34px rgb(0 0 0 / 20%);
+        }
+        .resume-printer__model::before {
+            position: absolute;
+            top: 37%;
+            right: 8%;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #bd3027;
+            content: "";
+        }
+        .resume-printer__slot {
+            position: absolute;
+            z-index: 1;
+            inset: 59% 14% auto;
+            height: 9%;
+            border-radius: 4px;
+            background: #272622;
+        }
+        .resume-printer__output {
+            position: absolute;
+            z-index: 2;
+            inset: 64% 21% auto;
+            height: clamp(78px, 16vh, 145px);
+            overflow: hidden;
+        }
+        .resume-printer__paper {
+            display: block;
+            box-sizing: border-box;
+            height: 100%;
+            padding: 12px 14px;
+            text-align: left;
+            color: #1a1a1a;
+            background: repeating-linear-gradient(#ddd 0 1px, transparent 1px 10px) 14px 51px / 75% 35px no-repeat, #fff;
+            box-shadow: inset 0 2px 5px #ddd;
+            transform: translateY(-102%);
+        }
+        .resume-printer__paper strong { display: block; font: 900 21px/1 system-ui, sans-serif; }
+        .resume-printer__paper span { color: #a92520; }
+        .resume-drawer.is-printing .resume-printer__paper {
+            animation: resume-paper-feed 1050ms cubic-bezier(.25, .8, .25, 1) forwards;
+        }
+        .resume-drawer.has-paper .resume-printer__paper { transform: translateY(0); }
+        .resume-drawer__caption {
+            min-height: 86px;
+            padding: 0 clamp(20px, 5vw, 36px) 24px;
+            font: 15px/1.55 system-ui, sans-serif;
+        }
+        .resume-drawer__caption p { margin: 0 0 8px; }
+        .resume-drawer__caption a { color: inherit; text-underline-offset: 3px; }
+        @keyframes resume-paper-feed { to { transform: translateY(0); } }
+        @keyframes resume-slide-in { from { transform: translateX(100%); } }
+        @keyframes resume-fade { from { opacity: 0; } }
+        @media (max-width: 760px) { .resume-drawer { width: 100%; } }
         @media (max-width: 600px) {
             .resume-tab { inset: auto 0 max(80px, env(safe-area-inset-bottom)) auto; }
         }
         @media (prefers-reduced-motion: reduce) {
             .resume-tab__paper { transition: none; }
-            .resume-drawer[open] { animation: none; }
+            .resume-drawer[open], .resume-drawer::backdrop { animation: none; }
         }
         @media print { .resume-tab { display: none; } }
     </style>
@@ -1054,18 +1138,56 @@
         aria-label="打开履历 · Open résumé" aria-haspopup="dialog" aria-controls="resume-drawer">
         <span class="resume-tab__paper" aria-hidden="true"><span class="resume-tab__mark">✱</span>CV</span>
     </button>
-    <dialog class="resume-drawer" id="resume-drawer" aria-labelledby="resume-drawer-title">
-        <form method="dialog">
-            <button type="submit" autofocus>关闭 · Close</button>
-        </form>
-        <h2 id="resume-drawer-title">Resume / 履历</h2>
-        <a id="resume-drawer-link" href="#category/resume">查看履历 · View résumé</a>
+    <dialog class="resume-drawer" id="resume-drawer" aria-label="CV 打印机 · CV printer">
+        <div class="resume-drawer__inner">
+            <form method="dialog">
+                <button class="resume-drawer__close" type="submit" autofocus aria-label="关闭 · Close">×</button>
+            </form>
+            <button class="resume-printer" type="button" aria-label="预览 CV 出纸 · Preview CV printer">
+                <span class="resume-printer__model" aria-hidden="true">
+                    <span class="resume-printer__slot"></span>
+                    <span class="resume-printer__output">
+                        <span class="resume-printer__paper"><span>✱</span><strong>CV</strong></span>
+                    </span>
+                </span>
+            </button>
+            <div class="resume-drawer__caption">
+                <p id="resume-printer-status" role="status">点击打印机预览出纸 · Click the printer</p>
+                <a id="resume-drawer-link" href="#category/resume">查看履历 · View résumé</a>
+            </div>
+        </div>
     </dialog>
     <script>
         (() => {
             const tab = document.getElementById('resume-tab');
             const drawer = document.getElementById('resume-drawer');
             const resumeLink = document.getElementById('resume-drawer-link');
+
+            const printer = drawer.querySelector('.resume-printer');
+            const paper = drawer.querySelector('.resume-printer__paper');
+            const status = document.getElementById('resume-printer-status');
+
+            function finishPreview() {
+                drawer.classList.remove('is-printing');
+                drawer.classList.add('has-paper');
+                status.textContent = '出纸预览完成 · Paper preview complete';
+            }
+
+            printer.addEventListener('click', () => {
+                if (drawer.classList.contains('is-printing')) return;
+                drawer.classList.remove('has-paper');
+                status.textContent = '正在出纸… · Feeding paper…';
+                if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    finishPreview();
+                    return;
+                }
+                drawer.classList.add('is-printing');
+            });
+            paper.addEventListener('animationend', finishPreview);
+            drawer.addEventListener('close', () => {
+                drawer.classList.remove('is-printing', 'has-paper');
+                status.textContent = '点击打印机预览出纸 · Click the printer';
+            });
 
             tab.addEventListener('click', () => drawer.showModal());
             resumeLink.addEventListener('click', () => drawer.close());
