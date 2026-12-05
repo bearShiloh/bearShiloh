@@ -727,7 +727,8 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-5-046.webp",
                 "./images/fashion/fashion-5-047.webp",
                 "./images/fashion/fashion-5-048.webp"
-            ]
+            ],
+            "project": 3
         },
         {
             "id": "fashion-6",
@@ -760,12 +761,13 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-6-023.webp",
                 "./images/fashion/fashion-6-024.webp",
                 "./images/fashion/fashion-6-025.webp"
-            ]
+            ],
+            "project": 3
         },
         {
             "id": "fashion-8",
             "title": "Fashion 8",
-            "project": 1,
+            "project": 3,
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-8-001.webp",
@@ -839,7 +841,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-9",
             "title": "Fashion 9",
-            "project": 1,
+            "project": 3,
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-9-001.webp",
