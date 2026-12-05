@@ -681,6 +681,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-5",
             "title": "Fashion 6",
+            "stackCaption": {"zh": "轻盈90s少女日常满足8h全部穿搭场景", "en": "Light ’90s looks for every moment of an eight-hour day"},
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-5-037.webp",
@@ -738,6 +739,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-6",
             "title": "Fashion 7",
+            "stackCaption": {"zh": "撞色90s复古学院感少女", "en": "Color-blocked ’90s prep with a girlish twist"},
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-6-006.webp",
@@ -772,6 +774,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-8",
             "title": "Fashion 8",
+            "stackCaption": {"zh": "粉彩与毛绒的软糯冬日", "en": "Cozy winter days in pastels and plush textures"},
             "project": 2,
             "tag": "Fashion",
             "desc": "",
@@ -846,6 +849,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-9",
             "title": "Fashion 9",
+            "stackCaption": {"zh": "甜酷俏皮学院", "en": "Sweet, cool and playful prep"},
             "project": 2,
             "tag": "Fashion",
             "desc": "",
