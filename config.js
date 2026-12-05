@@ -1222,7 +1222,8 @@ const CATEGORY_ITEMS = {
         },
         {
             "id": "fashion-7",
-            "title": "Fashion 7",
+            "title": "ai project1",
+            "stackCaption": {"zh": "90s松弛日常", "en": "Laid-back ’90s everyday style"},
             "project": "ai",
             "tag": "Fashion",
             "desc": "",
