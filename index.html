@@ -1679,7 +1679,7 @@
         function renderCategoryNav(id, catId) {
             document.getElementById(id).innerHTML = CATEGORIES.map(c =>
                 `<a href="#category/${c.id}" style="${c.id === catId ? 'font-weight:700;' : ''}">${c.navLabel}</a>`
-            ).join('') + `<a href="mailto:${SITE.email}">Follow</a>`;
+            ).join('');
         }
 
         const illustrationGrid = document.getElementById('cat-grid');
@@ -1908,7 +1908,7 @@
             // Top nav
             document.getElementById('detail-topnav').innerHTML = CATEGORIES.map(c =>
                 `<a href="#category/${c.id}">${c.navLabel}</a>`
-            ).join('') + `<a href="mailto:${SITE.email}">Follow</a>`;
+            ).join('');
 
             renderBottomNav('detail-bottomnav', cat.navLabel);
         }
@@ -1922,7 +1922,6 @@
                 <div class="nav-title">${activeLabel}</div>
                 <div class="nav-items">
                     ${CATEGORIES.map(c => `<a href="#category/${c.id}" class="${c.navLabel === activeLabel ? 'nav-active' : ''}">${c.navLabel}</a>`).join('')}
-                    <a href="mailto:${SITE.email}">Follow</a>
                 </div>
                 <div class="copyright">${SITE.copyright} — ${SITE.status}</div>
             `;
@@ -1944,7 +1943,7 @@
             const list = document.getElementById('menu-list');
             list.innerHTML = CATEGORIES.map(c =>
                 `<a href="#category/${c.id}" onclick="closeMenu()">${c.navLabel}</a>`
-            ).join('') + `<a href="mailto:${SITE.email}" onclick="closeMenu()">Follow</a>`;
+            ).join('');
 
             document.getElementById('menu-close').onclick = closeMenu;
             document.getElementById('cat-menu-btn').onclick = openMenu;
