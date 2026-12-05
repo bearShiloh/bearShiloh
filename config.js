@@ -257,6 +257,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-2",
             "title": "Fashion 2",
+            "stackCaption": {"zh": "90s松弛感航海度假日常", "en": "Laid-back ’90s nautical holiday wear"},
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-2-035.webp",
@@ -378,6 +379,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-3",
             "title": "Fashion 3",
+            "stackCaption": {"zh": "迷恋古着的伦敦小姐", "en": "A London girl with a love for vintage"},
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-3-094.webp",
@@ -485,6 +487,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-4",
             "title": "Fashion 4",
+            "stackCaption": {"zh": "90s都市日常，在精致与松弛找平衡", "en": "’90s city style, balancing polish and ease"},
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-4-029.webp",
@@ -535,6 +538,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-11",
             "title": "Fashion 5",
+            "stackCaption": {"zh": "90s都市日常长期主义", "en": "’90s city staples made to last"},
             "project": 1,
             "tag": "Fashion",
             "desc": "",
