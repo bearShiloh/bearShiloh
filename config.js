@@ -728,7 +728,7 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-5-047.webp",
                 "./images/fashion/fashion-5-048.webp"
             ],
-            "project": 3
+            "project": 2
         },
         {
             "id": "fashion-6",
@@ -762,12 +762,12 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-6-024.webp",
                 "./images/fashion/fashion-6-025.webp"
             ],
-            "project": 3
+            "project": 2
         },
         {
             "id": "fashion-8",
             "title": "Fashion 8",
-            "project": 3,
+            "project": 2,
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-8-001.webp",
@@ -841,7 +841,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-9",
             "title": "Fashion 9",
-            "project": 3,
+            "project": 2,
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-9-001.webp",
@@ -983,7 +983,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "project-2-1",
             "title": "Project 2 / 1",
-            "project": 2,
+            "project": 3,
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/project-2-1-001.webp",
@@ -1037,7 +1037,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "project-2-2",
             "title": "Project 2 / 2",
-            "project": 2,
+            "project": 3,
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/project-2-2-001.webp",
@@ -1088,7 +1088,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "project-2-3",
             "title": "Project 2 / 3",
-            "project": 2,
+            "project": 3,
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/project-2-3-001.webp",
@@ -1159,7 +1159,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "project-2-4",
             "title": "Project 2 / 4",
-            "project": 2,
+            "project": 3,
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/project-2-4-001.webp",
