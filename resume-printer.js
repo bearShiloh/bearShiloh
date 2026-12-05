@@ -1,10 +1,10 @@
-import { mountPrinter, webglAvailable } from './cv-printer.js';
+import { mountPrinter, webglAvailable } from './cv-printer.js?v=2026';
 
 const dialog = document.getElementById('resume-drawer');
 const stage = dialog.querySelector('.resume-printer');
 const status = document.getElementById('resume-printer-status');
 const link = document.getElementById('resume-drawer-link');
-const pdf = './Shiloh-CV.pdf';
+const pdf = './Shiloh-CV.pdf?v=2026';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let printer;
 let busy = false;
