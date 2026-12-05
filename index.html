@@ -1066,7 +1066,7 @@
             .archive-results[data-mode="grid"] .archive-card img { transition: none; }
         }
         .archive-results[data-mode="stack"] {
-            --stack-cover: clamp(96px, 6vw, 164px);
+            --stack-cover: clamp(192px, 12vw, 328px);
             --stack-gap: 20px;
             display: block;
             height: max(330px, calc(100dvh - 114px));
@@ -1090,7 +1090,7 @@
         .stack-row {
             position: relative;
             display: grid;
-            grid-template-columns: 1fr var(--stack-cover) 1fr;
+            grid-template-columns: minmax(0, 1fr) var(--stack-cover) minmax(0, 1fr);
             align-items: center;
             column-gap: var(--stack-gap);
             margin-block-end: var(--stack-gap);
@@ -1103,7 +1103,7 @@
             position: absolute;
             top: 50%;
             left: 16px;
-            width: calc(50% - var(--stack-cover));
+            width: calc((100% - var(--stack-cover)) / 2 - var(--stack-gap));
             padding: 0;
             transform: translateY(-50%);
             opacity: 0;
@@ -1124,7 +1124,7 @@
         .stack-gallery__preview { flex: none; padding: 0; border: 0; background: transparent; cursor: pointer; }
         .stack-gallery img {
             display: block;
-            width: clamp(76px, var(--stack-image-width), 240px);
+            width: clamp(152px, calc(var(--stack-image-width) * 2), 480px);
             flex: none;
             aspect-ratio: 3 / 4;
             object-fit: cover;
@@ -1195,6 +1195,13 @@
             letter-spacing: .035em;
             text-transform: uppercase;
         }
+        .archive-modes button small {
+            display: block;
+            margin-top: 3px;
+            font-size: 9px;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
         @media (max-width: 1600px) { .archive-results[data-mode="board"] { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
         @media (max-width: 1020px) { .archive-results[data-mode="board"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
         @media (max-width: 620px) { .archive-results[data-mode="board"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1231,11 +1238,11 @@
         </div>
         <h1 class="archive-heading" id="archive-title">Design Project</h1>
         <p id="archive-empty" hidden style="margin: 16px">暂无作品</p>
-        <div class="archive-viewport"><div class="archive-results" id="archive-results" data-mode="board"></div></div>
+        <div class="archive-viewport"><div class="archive-results" id="archive-results" data-mode="stack"></div></div>
         <div class="archive-modes" role="group" aria-label="浏览模式">
-            <button type="button" data-mode="board" aria-pressed="true">Board</button>
-            <button type="button" data-mode="stack" aria-pressed="false">Stack</button>
-            <button type="button" data-mode="grid" aria-pressed="false">Grid</button>
+            <button type="button" data-mode="board" aria-pressed="false">Board<small lang="zh-CN">展板</small></button>
+            <button type="button" data-mode="stack" aria-pressed="true">Stack<small lang="zh-CN">堆叠</small></button>
+            <button type="button" data-mode="grid" aria-pressed="false">Grid<small lang="zh-CN">网格</small></button>
         </div>
     </section>
     <script src="config.js?v=d9573830b797"></script>
@@ -1540,14 +1547,20 @@
         for (const button of archiveFilters) {
             button.addEventListener('click', () => renderArchive(button.dataset.filter));
         }
+        function setArchiveMode(mode) {
+            archiveResults.dataset.mode = mode;
+            for (const button of archiveModes) {
+                button.setAttribute('aria-pressed', String(mode === button.dataset.mode));
+            }
+        }
+
         for (const button of archiveModes) {
             button.addEventListener('click', () => {
                 if (archiveResults.dataset.mode === button.dataset.mode) return;
                 resetBoard();
-                archiveResults.dataset.mode = button.dataset.mode;
+                setArchiveMode(button.dataset.mode);
                 renderArchive();
                 archiveResults.scrollLeft = 0;
-                for (const mode of archiveModes) mode.setAttribute('aria-pressed', String(mode === button));
             });
         }
 
@@ -1583,6 +1596,7 @@
                 currentView = 'archive';
                 galleryRunning = false;
                 renderCategoryNav('archive-topnav', 'design-project');
+                setArchiveMode('stack');
                 renderArchive(parts[2]);
             } else if (route === 'category') {
                 views.category.classList.add('active');
