@@ -991,7 +991,7 @@ const CATEGORY_ITEMS = {
         },
         {
             "id": "project-2-1",
-            "title": "Project 2 / 1",
+            "title": "Project 3 / 1",
             "project": 3,
             "tag": "Fashion",
             "desc": "",
@@ -1045,7 +1045,7 @@ const CATEGORY_ITEMS = {
         },
         {
             "id": "project-2-2",
-            "title": "Project 2 / 2",
+            "title": "Project 3 / 2",
             "project": 3,
             "tag": "Fashion",
             "desc": "",
@@ -1096,7 +1096,7 @@ const CATEGORY_ITEMS = {
         },
         {
             "id": "project-2-3",
-            "title": "Project 2 / 3",
+            "title": "Project 3 / 3",
             "project": 3,
             "tag": "Fashion",
             "desc": "",
@@ -1167,7 +1167,7 @@ const CATEGORY_ITEMS = {
         },
         {
             "id": "project-2-4",
-            "title": "Project 2 / 4",
+            "title": "Project 3 / 4",
             "project": 3,
             "tag": "Fashion",
             "desc": "",
