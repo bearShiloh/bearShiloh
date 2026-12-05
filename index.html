@@ -825,6 +825,19 @@
         .is-page-series .visit-btn { display: none; }
     </style>
     <style>
+        .cat-grid.portfolio-row {
+            display: grid;
+            columns: auto;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(132px, 1fr);
+            gap: clamp(12px, 2vw, 32px);
+            overflow-x: auto;
+            padding: 36px clamp(18px, 3vw, 48px) 44px;
+            box-sizing: border-box;
+        }
+        .portfolio-row .cat-card { min-width: 0; padding: 4px; }
+        .portfolio-row .card-img-wrap img { max-height: 100%; object-fit: contain; }
+
         .planning-cover { display: block; color: inherit; text-decoration: none; }
         .project-lightbox__subtitle:empty { display: none; }
         .project-lightbox.is-planning-viewer { background: #f2f1ed; color: #191714; }
@@ -1761,6 +1774,7 @@
             const cat = CATEGORIES.find(c => c.id === catId);
             if (!cat) { location.hash = '#home'; return; }
             currentCat = cat;
+            document.getElementById('cat-grid').classList.toggle('portfolio-row', catId === 'portfolio');
             illustrationDrag = undefined;
             illustrationMoved = false;
             illustrationGrid.classList.remove('is-tuning');
