@@ -1262,6 +1262,7 @@
                 <button type="button" data-filter="project-2" aria-pressed="false">Project 2 <sup></sup><small class="archive-filter-caption"><span lang="zh-CN">韩系 / 90s / 少女 / 学院 / 极简</span><span lang="en">Korean Style / 90s / Girly / Preppy / Minimalist</span></small></button>
                 <button type="button" data-filter="project-3" aria-pressed="false">Project 3 <sup></sup><small class="archive-filter-caption"><span lang="zh-CN">美式中性潮牌</span><span lang="en">American Unisex Streetwear</span></small></button>
                 <button type="button" data-filter="ai-project" aria-pressed="false">AI Project <sup></sup></button>
+                <button type="button" data-filter="sports-project" aria-pressed="false">Sports Project <sup></sup></button>
             </div>
         </div>
         <h1 class="archive-heading" id="archive-title">Design Project</h1>
@@ -1273,7 +1274,7 @@
             <button type="button" data-mode="grid" aria-pressed="false">Grid<small lang="zh-CN">网格</small></button>
         </div>
     </section>
-    <script src="config.js?v=9134c5c84f9e"></script>
+    <script src="config.js?v=98b601e65804"></script>
     <script>
         // ============================================================
         //  ROUTER
@@ -1522,7 +1523,8 @@
                 'project-1': items.filter(isProjectOne),
                 'project-2': items.filter(item => item.project === 2),
                 'project-3': items.filter(item => item.project === 3),
-                'ai-project': items.filter(item => item.project === 'ai')
+                'ai-project': items.filter(item => item.project === 'ai'),
+                'sports-project': items.filter(item => item.project === 'sports')
             };
             const selected = projects[archiveFilter];
             document.getElementById('archive-empty').hidden = selected.length > 0;

@@ -947,7 +947,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-10",
             "title": "Fashion 10",
-            "project": 1,
+            "project": "sports",
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-10-001.webp",
