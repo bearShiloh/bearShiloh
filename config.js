@@ -992,6 +992,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "project-2-1",
             "title": "Project 3 / 1",
+            "stackCaption": {"zh": "复古昨日青年文化", "en": "Youth culture from days gone by"},
             "project": 3,
             "tag": "Fashion",
             "desc": "",
@@ -1046,6 +1047,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "project-2-2",
             "title": "Project 3 / 2",
+            "stackCaption": {"zh": "‘我那没长大的哥哥’低饱和松弛街头", "en": "“My Brother Who Never Grew Up” · Laid-back streetwear in muted tones"},
             "project": 3,
             "tag": "Fashion",
             "desc": "",
@@ -1097,6 +1099,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "project-2-3",
             "title": "Project 3 / 3",
+            "stackCaption": {"zh": "杂乱复古abc日记", "en": "A messy retro ABC diary"},
             "project": 3,
             "tag": "Fashion",
             "desc": "",
@@ -1168,6 +1171,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "project-2-4",
             "title": "Project 3 / 4",
+            "stackCaption": {"zh": "轮廓里的冷感街头", "en": "Cool streetwear defined by silhouette"},
             "project": 3,
             "tag": "Fashion",
             "desc": "",
