@@ -903,7 +903,23 @@ const CATEGORY_ITEMS = {
                 "./images/fashion/fashion-9-077.webp",
                 "./images/fashion/fashion-9-078.webp",
                 "./images/fashion/fashion-9-079.webp",
-                "./images/fashion/fashion-9-080.webp"
+                "./images/fashion/fashion-9-080.webp",
+                "./images/fashion/fashion-9-081.webp",
+                "./images/fashion/fashion-9-082.webp",
+                "./images/fashion/fashion-9-083.webp",
+                "./images/fashion/fashion-9-084.webp",
+                "./images/fashion/fashion-9-085.webp",
+                "./images/fashion/fashion-9-086.webp",
+                "./images/fashion/fashion-9-087.webp",
+                "./images/fashion/fashion-9-088.webp",
+                "./images/fashion/fashion-9-089.webp",
+                "./images/fashion/fashion-9-090.webp",
+                "./images/fashion/fashion-9-091.webp",
+                "./images/fashion/fashion-9-092.webp",
+                "./images/fashion/fashion-9-093.webp",
+                "./images/fashion/fashion-9-094.webp",
+                "./images/fashion/fashion-9-095.webp",
+                "./images/fashion/fashion-9-096.webp"
             ]
         },
         {
