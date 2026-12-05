@@ -1219,6 +1219,13 @@
             opacity: .78;
         }
         @media (min-width: 769px) {
+            .stack-row {
+                --stack-image-start: 33%;
+                grid-template-columns: minmax(0, calc(var(--stack-image-start) - var(--stack-gap))) var(--stack-cover) minmax(0, 1fr);
+            }
+            .stack-row > .archive-card span {
+                width: calc(var(--stack-image-start) - 32px);
+            }
             .stack-caption {
                 position: absolute;
                 inset-inline-start: 112px;
