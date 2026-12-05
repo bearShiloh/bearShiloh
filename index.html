@@ -2101,6 +2101,12 @@
             transform: rotate(-4deg) translateX(2px);
             transition: transform 220ms ease;
         }
+        .resume-tab__label {
+            display: block;
+            flex: none;
+            width: 42px;
+            height: 20px;
+        }
         .resume-tab__mark {
             color: #bc251c;
             font: 900 15px/1 system-ui, sans-serif;
@@ -2257,8 +2263,13 @@
         @media print { .resume-tab { display: none; } }
     </style>
     <button class="resume-tab" id="resume-tab" type="button"
-        aria-label="打开履历 · Open résumé" aria-haspopup="dialog" aria-controls="resume-drawer">
-        <span class="resume-tab__paper" aria-hidden="true"><span class="resume-tab__mark">✱</span>CV</span>
+        aria-label="简历" aria-haspopup="dialog" aria-controls="resume-drawer">
+        <span class="resume-tab__paper" aria-hidden="true"><span class="resume-tab__mark">✱</span>
+            <svg class="resume-tab__label" viewBox="0 0 29 14" shape-rendering="crispEdges" fill="currentColor" focusable="false">
+                <path d="M2 0h1v5H2z M3 1h5v1H3z M5 2h1v2H5z M9 0h1v5H9z M10 1h5v1h-5z M12 2h1v2h-1z M4 5h2v1H4z M5 6h1v1H5z M2 6h1v8H2z M7 6h7v1H7z M13 7h1v7h-3v-1h2z M5 8h6v1H5z M5 9h1v3H5z M10 9h1v3h-1z M6 10h4v1H6z M5 12h6v1H5z"/>
+                <path d="M17 1h12v1H17z M17 2h1v8h-1z M16 10h2v2h-1v2h-1z M19 4h10v1H19z M22 2h1v6h-1z M19 8h4v1h-4z M26 5h1v3h2v1h-3z M23 9h1v4h-1z M20 10h1v3h-1z M19 13h10v1H19z"/>
+            </svg>
+        </span>
     </button>
     <dialog class="resume-drawer" id="resume-drawer" aria-label="CV 打印机 · CV printer">
         <div class="resume-drawer__inner">
@@ -2274,7 +2285,7 @@
                 </span>
             </button>
             <div class="resume-drawer__caption">
-                <p id="resume-printer-status" role="status">点击打印机预览出纸 · Click the printer</p>
+                <p id="resume-printer-status" role="status">点击打印机预览简历并下载。</p>
                 <a id="resume-drawer-link" href="./Shiloh-CV.pdf?v=2026" download="Shiloh-CV.pdf">Grab the PDF</a>
             </div>
         </div>
@@ -2297,7 +2308,7 @@
 
             drawer.addEventListener('close', () => {
                 drawer.classList.remove('is-printing', 'has-paper');
-                status.textContent = '点击打印机预览出纸 · Click the printer';
+                status.textContent = '点击打印机预览简历并下载。';
             });
 
             tab.addEventListener('click', () => drawer.showModal());
