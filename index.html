@@ -613,24 +613,20 @@
                 display: none;
             }
 
-            .bottom-nav .nav-items {
-                flex-direction: column;
-                align-items: center;
-            }
-
             .bottom-nav .nav-items a {
-                font-size: 16px;
-                padding: 2px 16px;
-                border-left: 1px solid #555 !important;
-                border-right: 1px solid #555;
-                max-width: none;
-                width: auto;
+                flex: 1 1 0;
+                min-width: 0;
+                padding: 4px;
+                font-size: clamp(11px, 3vw, 15px);
+                line-height: 1.3;
+                overflow-wrap: anywhere;
             }
 
             .bottom-nav .nav-items a:hover,
             .bottom-nav .nav-items a.nav-active {
-                flex: 1;
-                font-size: 20px;
+                flex: 1 1 0;
+                font-size: clamp(11px, 3vw, 15px);
+                align-items: center;
             }
 
             .bottom-nav .nav-title {
