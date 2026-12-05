@@ -1218,6 +1218,17 @@
             line-height: 1.35;
             opacity: .78;
         }
+        @media (min-width: 769px) {
+            .stack-caption {
+                position: absolute;
+                inset-inline-start: 112px;
+                top: 50%;
+                transform: translateY(-50%);
+                width: max-content;
+                max-width: min(350px, calc(100% - 112px));
+                margin: 0;
+            }
+        }
         .stack-gallery {
             grid-column: 3;
             grid-row: 1;
