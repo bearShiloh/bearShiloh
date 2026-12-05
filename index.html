@@ -1863,7 +1863,7 @@
                 ${planning ? `<a class="cat-card planning-cover" href="#detail/portfolio/${item.id}" data-planning-id="${item.id}">` : `<div class="cat-card"${catId === 'illustration' ? '' : ` onclick="location.hash='#detail/${catId}/${item.id}'"`}>`}
                     <div class="card-img-wrap"><img src="${item.image}" alt="${item.title}" loading="lazy"></div>
                     ${catId === 'illustration' ? '' : catId === 'portfolio'
-                        ? `<h3 class="portfolio-card-title">${item.desc}</h3>`
+                        ? `<h3 class="portfolio-card-title">${item.desc.replace(/^Design (?=Project [1-7]$)/, '')}</h3>`
                         : `<h3>${item.title}</h3><p>${item.desc}</p>`}
                 ${planning ? '</a>' : '</div>'}
                 `;
