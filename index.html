@@ -2195,13 +2195,19 @@
                     ctx.beginPath();
                     ctx.roundRect(left, top, width, height, rad);
                     ctx.clip();
-                    ctx.imageSmoothingEnabled = compactGallery.matches || level <= 0;
                     if (compactGallery.matches) {
-                        ctx.drawImage(img, left, top, width, height);
-                        const blend = Math.max(0, (dist - C.mosaicStartRadius) / (C.fadeOutRadius - C.mosaicStartRadius));
-                        ctx.globalAlpha = alpha * blend * .4;
-                        if (blend > 0) ctx.drawImage(getMosaic(img, 2), left, top, width, height);
+                        const blend = Math.max(0, Math.min(1, (dist - .30) / .30));
+                        if (blend < 1) {
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.drawImage(img, left, top, width, height);
+                        }
+                        if (blend > 0) {
+                            ctx.imageSmoothingEnabled = false;
+                            ctx.globalAlpha = alpha * blend;
+                            ctx.drawImage(getMosaic(img, 8), left, top, width, height);
+                        }
                     } else {
+                        ctx.imageSmoothingEnabled = level <= 0;
                         ctx.drawImage(level <= 0 ? img : getMosaic(img, level), left, top, width, height);
                     }
                     ctx.restore();
@@ -2429,7 +2435,7 @@
         @keyframes resume-fade { from { opacity: 0; } }
         @media (max-width: 760px) { .resume-drawer { width: 100%; } }
         @media (max-width: 600px) {
-            .resume-tab { inset: auto 0 max(80px, env(safe-area-inset-bottom)) auto; }
+            .resume-tab { inset: auto 0 max(80px, env(safe-area-inset-bottom)) auto; transform: scale(.8); transform-origin: right bottom; }
         }
         @media (prefers-reduced-motion: reduce) {
             .resume-tab__paper { transition: none; }
