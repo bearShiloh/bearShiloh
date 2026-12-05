@@ -1128,6 +1128,15 @@
             transition: opacity 180ms ease;
         }
         .stack-row.is-current > .archive-card span, .stack-row > .archive-card:focus-visible span { opacity: 1; }
+        .stack-caption {
+            display: inline-grid;
+            max-width: 100%;
+            vertical-align: middle;
+            margin: 2px 0 2px 6px;
+            font-size: 9px;
+            line-height: 1.35;
+            opacity: .78;
+        }
         .stack-gallery {
             grid-column: 3;
             grid-row: 1;
@@ -1264,7 +1273,7 @@
             <button type="button" data-mode="grid" aria-pressed="false">Grid<small lang="zh-CN">网格</small></button>
         </div>
     </section>
-    <script src="config.js?v=1361497c81c5"></script>
+    <script src="config.js?v=9134c5c84f9e"></script>
     <script>
         // ============================================================
         //  ROUTER
@@ -1542,6 +1551,17 @@
                     } else {
                         const title = document.createElement('span');
                         title.textContent = item.title;
+                        if (stack && item.stackCaption) {
+                            const caption = document.createElement('small');
+                            caption.className = 'stack-caption';
+                            for (const [language, text] of [['zh-CN', item.stackCaption.zh], ['en', item.stackCaption.en]]) {
+                                const line = document.createElement('bdi');
+                                line.lang = language;
+                                line.textContent = text;
+                                caption.append(line);
+                            }
+                            title.append(' ', caption);
+                        }
                         card.append(title);
                     }
                     return stack ? makeStackRow(card, item) : card;

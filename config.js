@@ -87,6 +87,7 @@ const CATEGORY_ITEMS = {
         {
             "id": "fashion-1",
             "title": "Fashion 1",
+            "stackCaption": { "zh": "低调而俏皮的90s日常，像《老友记》", "en": "Understated, playful ’90s daywear à la Friends" },
             "tag": "Fashion",
             "desc": "",
             "image": "./images/fashion/fashion-1-143.webp",
