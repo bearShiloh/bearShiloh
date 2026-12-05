@@ -954,7 +954,8 @@ const CATEGORY_ITEMS = {
         },
         {
             "id": "fashion-10",
-            "title": "Fashion 10",
+            "title": "sports 1",
+            "stackCaption": {"zh": "从训练到街头的极简运动日常", "en": "Minimal activewear from workout to street"},
             "project": "sports",
             "tag": "Fashion",
             "desc": "",
