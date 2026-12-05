@@ -2066,6 +2066,9 @@
         // ============================================================
         const canvas = document.getElementById('gallery-canvas');
         const ctx = canvas.getContext('2d');
+        const compactGallery = matchMedia('(max-width: 768px)');
+        let galleryScale = 1;
+        let lastGalleryFrame;
         let W, H, dpr, offsetX = 0, offsetY = 0, velX = 0, velY = 0;
         let isDragging = false, lastMX = 0, lastMY = 0, currentWarp = 0;
         const gallerySources = [...new Set((CATEGORY_ITEMS['design-project'] || []).filter(isProjectOne).flatMap(project =>
@@ -2078,8 +2081,12 @@
         const galleryImages = new Map();
 
         function resizeCanvas() {
-            dpr = window.devicePixelRatio || 1;
-            W = document.documentElement.clientWidth;
+            W = canvas.parentElement.clientWidth || document.documentElement.clientWidth;
+            dpr = compactGallery.matches ? Math.min(window.devicePixelRatio || 1, 2) : window.devicePixelRatio || 1;
+            const nextScale = compactGallery.matches ? Math.min(.73, Math.max(.5, W / 720)) : 1;
+            offsetX *= nextScale / galleryScale;
+            offsetY *= nextScale / galleryScale;
+            galleryScale = nextScale;
             H = canvas.parentElement.clientHeight || window.innerHeight;
             canvas.width = W * dpr; canvas.height = H * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2101,7 +2108,7 @@
                 image.src = source;
             }
             galleryImages.set(source, image);
-            if (galleryImages.size > 72) galleryImages.delete(galleryImages.keys().next().value);
+            if (galleryImages.size > (compactGallery.matches ? 120 : 72)) galleryImages.delete(galleryImages.keys().next().value);
             return image;
         }
 
@@ -2130,7 +2137,7 @@
             if (!galleryRunning) return;
             ctx.clearRect(0, 0, W, H);
             const C = GALLERY_CONFIG;
-            const cell = C.cellSize, imgS = C.imageSize, pad = (cell - imgS) / 2;
+            const cell = C.cellSize * galleryScale, imgS = C.imageSize * galleryScale, pad = (cell - imgS) / 2;
             const sc = Math.floor(-offsetX / cell) - 2, ec = Math.ceil((W - offsetX) / cell) + 2;
             const sr = Math.floor(-offsetY / cell) - 2, er = Math.ceil((H - offsetY) / cell) + 2;
             const cx = W / 2, cy = H / 2, maxD = Math.sqrt(cx * cx + cy * cy);
@@ -2175,19 +2182,29 @@
                     ctx.beginPath();
                     ctx.roundRect(left, top, width, height, rad);
                     ctx.clip();
-                    ctx.imageSmoothingEnabled = level <= 0;
-                    ctx.drawImage(level <= 0 ? img : getMosaic(img, level), left, top, width, height);
+                    ctx.imageSmoothingEnabled = compactGallery.matches || level <= 0;
+                    if (compactGallery.matches) {
+                        ctx.drawImage(img, left, top, width, height);
+                        const blend = Math.max(0, (dist - C.mosaicStartRadius) / (C.fadeOutRadius - C.mosaicStartRadius));
+                        ctx.globalAlpha = alpha * blend * .4;
+                        if (blend > 0) ctx.drawImage(getMosaic(img, 2), left, top, width, height);
+                    } else {
+                        ctx.drawImage(level <= 0 ? img : getMosaic(img, level), left, top, width, height);
+                    }
                     ctx.restore();
                 }
             }
         }
 
         const hero = canvas.parentElement;
-        function galleryLoop() {
+        function galleryLoop(now) {
+            const frameStep = lastGalleryFrame === undefined ? 1 : Math.min(2, (now - lastGalleryFrame) / (1000 / 60));
+            lastGalleryFrame = now;
+            const autoStep = compactGallery.matches ? galleryScale * .5 * frameStep : 1;
             if (galleryRunning && window.scrollY < hero.offsetHeight) {
                 if (!isDragging) {
-                    offsetX += GALLERY_CONFIG.autoSpeedX + velX;
-                    offsetY += GALLERY_CONFIG.autoSpeedY + velY;
+                    offsetX += GALLERY_CONFIG.autoSpeedX * autoStep + velX;
+                    offsetY += GALLERY_CONFIG.autoSpeedY * autoStep + velY;
                     velX *= GALLERY_CONFIG.friction; velY *= GALLERY_CONFIG.friction;
                     if (Math.abs(velX) < 0.01) velX = 0;
                     if (Math.abs(velY) < 0.01) velY = 0;
@@ -2213,7 +2230,7 @@
         // ============================================================
         initHome();
         initMenu();
-        galleryLoop();
+        requestAnimationFrame(galleryLoop);
         navigate(location.hash || '#home');
     </script>
     <style>
@@ -2572,6 +2589,55 @@
             .project-lightbox button.project-lightbox__side { display: none; }
         }
         @media (prefers-reduced-motion: reduce) { .project-lightbox[open] { animation: none; } }
+        @media (max-width: 768px) {
+            .home-header { gap: 8px; align-items: flex-start; }
+            .home-header nav { min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: 5px 10px; }
+            .home-header nav a { min-height: 32px; justify-content: center; text-align: center; }
+            #gallery-canvas { touch-action: pan-y pinch-zoom; }
+            .home-footer { gap: 12px; }
+            .home-footer .contact { min-width: 0; overflow-wrap: anywhere; }
+            .home-profile p { font-size: clamp(14px, 2.5vw, 19px); }
+            .menu-overlay .menu-list a { overflow-wrap: anywhere; }
+            .detail-body > * { min-width: 0; }
+            .cat-grid.portfolio-row {
+                grid-auto-columns: minmax(132px, 42vw);
+                gap: 16px;
+                padding: 20px 16px 36px;
+                scroll-snap-type: x proximity;
+                scroll-padding-inline: 16px;
+            }
+            .portfolio-row .cat-card { scroll-snap-align: start; }
+            .portfolio-row .card-img-wrap { width: 100%; }
+            .archive-filters button { min-width: 0; overflow-wrap: anywhere; }
+            .archive-results[data-mode="stack"] {
+                --stack-cover: clamp(106px, 38vw, 220px);
+                --stack-gap: 12px;
+                height: max(320px, calc(100dvh - 220px));
+                padding-block: 12px 70px;
+                scroll-snap-type: y proximity;
+            }
+            .stack-row {
+                grid-template-columns: var(--stack-cover) minmax(0, 1fr);
+                padding: 62px 12px 0;
+                align-items: center;
+            }
+            .stack-row > .archive-card { grid-column: 1; }
+            .stack-row > .archive-card span {
+                top: 8px;
+                left: 12px;
+                width: calc(100% - 24px);
+                font-size: 12px;
+                transform: none;
+            }
+            .stack-gallery { grid-column: 2; gap: 8px; }
+            .stack-gallery img {
+                width: clamp(82px, calc(var(--stack-image-width) * 3), 150px);
+            }
+            .archive-modes button { min-height: 38px; }
+            .project-lightbox__header { padding-inline: 12px; }
+            .project-lightbox__close { width: 44px; height: 44px; }
+            .project-lightbox__controls button { height: 44px; }
+        }
     </style>
     <dialog class="project-lightbox" id="project-lightbox" aria-labelledby="project-lightbox-title">
         <div class="project-lightbox__stage">
