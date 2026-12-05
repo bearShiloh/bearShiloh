@@ -1563,6 +1563,17 @@
         }
         archiveResults.addEventListener('scroll', updateStackFocus, { passive: true });
 
+        function setFashionPreview(image, source) {
+            const preview = compactGallery.matches
+                ? source.replace(/^\.\/images\/fashion\/([^/]+\.webp)$/, './images/fashion/thumb/$1')
+                : source;
+            if (preview !== source) {
+                image.addEventListener('error', () => { image.src = source; }, { once: true });
+            }
+            image.decoding = 'async';
+            image.src = preview;
+        }
+
         function makeStackRow(card, item) {
             const row = document.createElement('div');
             row.className = 'stack-row';
@@ -1575,9 +1586,9 @@
                 const sizes = [5, 9.3, 7, 5, 3, 7];
                 item.images.forEach((source, index) => {
                     const image = document.createElement('img');
-                    image.src = source;
                     image.alt = item.title + ' — ' + (index + 1);
                     image.loading = 'lazy';
+                    setFashionPreview(image, source);
                     image.style.setProperty('--stack-image-width', sizes[index % sizes.length] + 'vw');
                     const preview = document.createElement('button');
                     preview.type = 'button';
@@ -1625,9 +1636,9 @@
                     card.href = '#detail/design-project/' + encodeURIComponent(item.id);
                     card.dataset.source = source;
                     const image = document.createElement('img');
-                    image.src = source;
                     image.alt = '';
                     image.loading = 'lazy';
+                    setFashionPreview(image, source);
                     card.append(image);
                     if (mode === 'grid') {
                         card.setAttribute('aria-label', item.title + ' — ' + (photoIndex + 1));
@@ -2092,6 +2103,8 @@
             [gallerySources[i], gallerySources[j]] = [gallerySources[j], gallerySources[i]];
         }
         const galleryImages = new Map();
+        let mobileGalleryLoading = 0;
+        compactGallery.addEventListener('change', () => galleryImages.clear());
 
         function resizeCanvas() {
             W = canvas.parentElement.clientWidth || document.documentElement.clientWidth;
@@ -2116,9 +2129,19 @@
             if (image) {
                 galleryImages.delete(source);
             } else {
+                if (compactGallery.matches && mobileGalleryLoading >= 6) return;
                 image = new Image();
-                image.decoding = 'async';
-                image.src = source;
+                if (compactGallery.matches) {
+                    mobileGalleryLoading++;
+                    const settled = () => {
+                        mobileGalleryLoading--;
+                        image.removeEventListener('load', settled);
+                        image.removeEventListener('error', settled);
+                    };
+                    image.addEventListener('load', settled);
+                    image.addEventListener('error', settled);
+                }
+                setFashionPreview(image, source);
             }
             galleryImages.set(source, image);
             if (galleryImages.size > (compactGallery.matches ? 120 : 72)) galleryImages.delete(galleryImages.keys().next().value);
