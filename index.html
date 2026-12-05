@@ -2068,7 +2068,6 @@
         const ctx = canvas.getContext('2d');
         const compactGallery = matchMedia('(max-width: 768px)');
         let galleryScale = 1;
-        let lastGalleryFrame;
         let W, H, dpr, offsetX = 0, offsetY = 0, velX = 0, velY = 0;
         let isDragging = false, lastMX = 0, lastMY = 0, currentWarp = 0;
         const gallerySources = [...new Set((CATEGORY_ITEMS['design-project'] || []).filter(isProjectOne).flatMap(project =>
@@ -2197,14 +2196,11 @@
         }
 
         const hero = canvas.parentElement;
-        function galleryLoop(now) {
-            const frameStep = lastGalleryFrame === undefined ? 1 : Math.min(2, (now - lastGalleryFrame) / (1000 / 60));
-            lastGalleryFrame = now;
-            const autoStep = compactGallery.matches ? galleryScale * .5 * frameStep : 1;
+        function galleryLoop() {
             if (galleryRunning && window.scrollY < hero.offsetHeight) {
                 if (!isDragging) {
-                    offsetX += GALLERY_CONFIG.autoSpeedX * autoStep + velX;
-                    offsetY += GALLERY_CONFIG.autoSpeedY * autoStep + velY;
+                    offsetX += GALLERY_CONFIG.autoSpeedX + velX;
+                    offsetY += GALLERY_CONFIG.autoSpeedY + velY;
                     velX *= GALLERY_CONFIG.friction; velY *= GALLERY_CONFIG.friction;
                     if (Math.abs(velX) < 0.01) velX = 0;
                     if (Math.abs(velY) < 0.01) velY = 0;
