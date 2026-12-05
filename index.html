@@ -1239,6 +1239,12 @@
             scrollbar-width: none;
             scroll-snap-type: x proximity;
         }
+        @media (any-pointer: fine) {
+            .stack-row.is-current:has(.stack-gallery) > .archive-card,
+            .stack-gallery, .stack-gallery .stack-gallery__preview { cursor: grab; }
+            .stack-row.is-dragging :is(.archive-card, .stack-gallery, .stack-gallery__preview) { cursor: grabbing; }
+        }
+        .stack-row.is-dragging .stack-gallery { scroll-snap-type: none; }
         .stack-gallery__preview { flex: none; padding: 0; border: 0; background: transparent; cursor: pointer; }
         .stack-gallery img {
             display: block;
@@ -1573,6 +1579,48 @@
             for (const row of archiveResults.children) row.classList.toggle('is-current', row === nearest);
         }
         archiveResults.addEventListener('scroll', updateStackFocus, { passive: true });
+
+        let stackDrag;
+        let draggedStackRow;
+
+        archiveResults.addEventListener('pointerdown', event => {
+            draggedStackRow = null;
+            if (event.pointerType !== 'mouse' || !event.isPrimary || event.button !== 0) return;
+            if (!event.target.closest('.archive-card, .stack-gallery')) return;
+            const row = event.target.closest('.stack-row.is-current');
+            const gallery = row?.querySelector('.stack-gallery');
+            if (!gallery || gallery.scrollWidth <= gallery.clientWidth) return;
+            stackDrag = { id: event.pointerId, row, gallery, x: event.clientX, left: gallery.scrollLeft };
+        });
+
+        window.addEventListener('pointermove', event => {
+            if (!stackDrag || event.pointerId !== stackDrag.id) return;
+            const { row, gallery, x, left } = stackDrag;
+            const delta = event.clientX - x;
+            if (!draggedStackRow && Math.abs(delta) < 5) return;
+            draggedStackRow = row;
+            row.classList.add('is-dragging');
+            gallery.scrollLeft = left - delta;
+            event.preventDefault();
+        });
+
+        function releaseStackDrag(event) {
+            if (!stackDrag || (event.type !== 'blur' && event.pointerId !== stackDrag.id)) return;
+            stackDrag.row.classList.remove('is-dragging');
+            stackDrag = null;
+        }
+        window.addEventListener('pointerup', releaseStackDrag);
+        window.addEventListener('pointercancel', releaseStackDrag);
+        window.addEventListener('blur', releaseStackDrag);
+        archiveResults.addEventListener('dragstart', event => {
+            if (event.target.closest('.stack-row')) event.preventDefault();
+        });
+        archiveResults.addEventListener('click', event => {
+            if (!draggedStackRow || event.detail === 0 || event.target.closest('.stack-row') !== draggedStackRow) return;
+            draggedStackRow = null;
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
 
         function setFashionPreview(image, source) {
             const preview = compactGallery.matches
