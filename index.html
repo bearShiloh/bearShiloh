@@ -2458,7 +2458,7 @@
         @keyframes resume-fade { from { opacity: 0; } }
         @media (max-width: 760px) { .resume-drawer { width: 100%; } }
         @media (max-width: 600px) {
-            .resume-tab { inset: auto 0 max(80px, env(safe-area-inset-bottom)) auto; transform: scale(.8); transform-origin: right bottom; }
+            .resume-tab { inset: auto 0 calc(env(safe-area-inset-bottom, 0px) + 8px) auto; transform: scale(.8); transform-origin: right bottom; }
         }
         @media (prefers-reduced-motion: reduce) {
             .resume-tab__paper { transition: none; }
@@ -2635,6 +2635,7 @@
             #gallery-canvas { touch-action: pan-y pinch-zoom; }
             .home-footer { gap: 12px; }
             .home-footer .contact { min-width: 0; overflow-wrap: anywhere; }
+            .home-profile { padding-bottom: max(90px, calc(env(safe-area-inset-bottom, 0px) + 80px)); }
             .home-profile p { font-size: clamp(14px, 2.5vw, 19px); }
             .menu-overlay .menu-list a { overflow-wrap: anywhere; }
             .detail-body > * { min-width: 0; }
