@@ -1103,8 +1103,26 @@
         @media (max-width: 620px) {
             .archive-filters {
                 display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 4px;
                 width: 100%;
+            }
+            .archive-filters button {
+                min-height: 39px;
+                padding: 4px 3px;
+                font-size: 10px;
+                line-height: 1.15;
+            }
+            .archive-filter-caption {
+                margin-top: 2px;
+                font-size: 8px;
+                line-height: 1.1;
+            }
+            .archive-filter-caption span {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
         }
         .archive-heading { margin: 34px 0 24px; font-size: clamp(32px, 7vw, 94px); line-height: .95; letter-spacing: -.065em; }
